@@ -1,0 +1,162 @@
+claim_id = "claim-008"
+summary = '''Both implementations implement pedestrians through mechanical state and automatic force-based updates: desired-velocity relaxation, distance-decaying pedestrian repulsion, boundaries, and noise, with optional direct point attraction in Julia. Neither implementation contains cognitive, cultural-personal-space, or detailed route-planning mechanisms. “Immediate surroundings” denotes reactive, distance-decaying interactions rather than a hard spatial cutoff, because both implementations loop over all pedestrian pairs.'''
+limitations = ['''Nothing was run, so this inspection establishes the mechanisms present in the published code, not their runtime behavior or psychological fidelity.''', '''The release contains no saved trajectory results bearing on this architectural claim, and it provides no empirical analysis of what the stated omissions cost.''']
+reviewer_checks = ['''When interpreting “immediate surroundings,” account for the all-pairs interaction loops: locality comes from exponential distance decay and angular weighting, not a neighborhood cutoff.''', '''Distinguish Julia’s optional direct point attraction and both implementations’ fixed desired velocities from detailed route-planning; neither performs route search or strategic replanning.''']
+
+[[rows]]
+row = "statement"
+finding = "holds"
+because = '''In Julia, each pedestrian update sums desired-velocity, optional point-target, pedestrian-repulsion, boundary, wall, and noise forces before integration. NetLogo likewise sums desired, pedestrian, boundary, and noise forces and advances velocity with them; both therefore model automatic force responses rather than explicit conscious decisions.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function compute_force(agent::PedestrianState, states::Vector{PedestrianState}, params::ModelParameters, rng::Random.AbstractRNG, model)
+    total_force = compute_desired_force(agent, params)
+    total_force += compute_target_attraction(agent, params)
+
+    for other in states
+        if other.id == agent.id
+            continue
+        end
+        total_force += compute_interaction_force(agent, other, params)
+    end
+
+    total_force += compute_boundary_force(agent, params)
+
+    walls = compute_bottleneck_walls(model)
+    if walls !== nothing
+        total_force += compute_wall_repulsion(agent, walls[1], params)
+        total_force += compute_wall_repulsion(agent, walls[2], params)
+    end
+
+    total_force += compute_noise_force(rng, params)
+    return total_force
+end'''
+shows = '''Julia’s automatic additive-force update and all-pairs pedestrian interaction'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  let boundary-force boundary-force-vector
+  set boundary-force-x item 0 boundary-force
+  set boundary-force-y item 1 boundary-force
+
+  let noise-scale max list noise-sigma 0
+  ifelse noise-scale > 0 [
+    set noise-force-x random-normal 0 noise-scale
+    set noise-force-y random-normal 0 noise-scale
+  ] [
+    set noise-force-x 0
+    set noise-force-y 0
+  ]
+
+  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)
+  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)
+
+  set next-vx (vx + force-x * dt)
+  set next-vy (vy + force-y * dt)'''
+shows = '''NetLogo’s additive forces and mechanical velocity update'''
+
+[[rows]]
+row = "condition 1"
+finding = "holds"
+because = '''Both implementations model pedestrians as reactive agents: Julia computes an angular perception weight and exponentially distance-decaying repulsion from current relative position, while NetLogo does the same with its frontness/perception weight. Their desired-force and all-pairs update code supplies the remaining automatic surroundings-and-force response, although “immediate” does not mean a finite interaction cutoff.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function compute_interaction_force(agent::PedestrianState, other::PedestrianState, params::ModelParameters)
+    diff = agent.pos - other.pos
+    dist = norm(diff)
+    if dist <= EPS
+        return ZERO_VECTOR
+    end
+    effective_surface_distance = dist - (agent.radius + other.radius)
+    decay_length = max(params.interaction_range, EPS)
+    weight = perception_weight(agent, other, params)
+    scale = params.repulsion_strength * weight * exp(-effective_surface_distance / decay_length)
+    return scale * (diff / dist)
+end'''
+shows = '''Julia pedestrian repulsion reacts to relative position with angular weighting and exponential distance decay'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  let to-other-x (- delta-x)
+  let to-other-y (- delta-y)
+  let frontness (((to-other-x / separation) * dir-x) + ((to-other-y / separation) * dir-y))
+  set frontness max list -1 min list 1 frontness
+  let backweight max list 0 min list 1 pedestrian-anisotropy
+  let perception-weight (backweight + ((1 - backweight) * ((frontness + 1) / 2)))
+  let range-safe max list pedestrian-repulsion-range 0.0001
+  let magnitude pedestrian-repulsion-strength * perception-weight * exp ((([radius] of focal-pedestrian) + [radius] of neighbor-pedestrian - separation) / range-safe)
+
+  report list ((delta-x / separation) * magnitude) ((delta-y / separation) * magnitude)'''
+shows = '''NetLogo’s current-position, anisotropic, distance-decaying pedestrian repulsion'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  foreach ordered-pedestrians [ neighbor-pedestrian ->
+    if [pedestrian-id] of neighbor-pedestrian != pedestrian-id [
+      let pair-force pedestrian-repulsion-vector self neighbor-pedestrian
+      set pedestrian-force-x (pedestrian-force-x + item 0 pair-force)
+      set pedestrian-force-y (pedestrian-force-y + item 1 pair-force)
+    ]
+  ]'''
+shows = '''NetLogo evaluates every other pedestrian rather than applying a local cutoff'''
+
+[[rows]]
+row = "condition 2"
+finding = "holds"
+because = '''The complete pedestrian state declarations in both implementations contain identifiers, kinematics, desired velocity, radius, and—in NetLogo—force and next-step scratch values, but no cognitive, cultural, map, route, or plan representation. Julia’s additional target mechanism is only direct attraction toward one supplied point, and NetLogo assigns fixed desired velocity components at creation; neither constitutes detailed route-planning.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''mutable struct Pedestrian <: Agents.AbstractAgent
+    id::Int
+    pos::NTuple{2,Float64}
+    vel::NTuple{2,Float64}
+    desired_velocity::NTuple{2,Float64}
+    radius::Float64
+end'''
+shows = '''Julia’s complete pedestrian state is mechanical'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''pedestrians-own [
+  pedestrian-id
+  vx
+  vy
+  next-vx
+  next-vy
+  desired-vx
+  desired-vy
+  radius
+  direction-label
+  force-x
+  force-y
+  desired-force-x
+  desired-force-y
+  pedestrian-force-x
+  pedestrian-force-y
+  boundary-force-x
+  boundary-force-y
+  noise-force-x
+  noise-force-y
+  next-x
+  next-y
+]'''
+shows = '''NetLogo’s pedestrian variables contain no cognitive, cultural, map, route, or plan state'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function compute_target_attraction(agent::PedestrianState, params::ModelParameters)
+    if params.target_position === nothing
+        return ZERO_VECTOR
+    end
+
+    target_diff = params.target_position - agent.pos
+    dist_to_target = norm(target_diff)
+    if dist_to_target <= EPS
+        return ZERO_VECTOR
+    end
+    return (target_diff / dist_to_target) * (1.0 / (dist_to_target + 1.0))
+end'''
+shows = '''Julia’s optional target behavior is direct point attraction, not route search'''

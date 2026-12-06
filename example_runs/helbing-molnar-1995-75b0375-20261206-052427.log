@@ -1,0 +1,30 @@
+{
+  "find_claims": "accepted",
+  "claims": {
+    "claim-001": "accepted",
+    "claim-008": "accepted",
+    "claim-002": "accepted",
+    "claim-005": "accepted",
+    "claim-006": "accepted"
+  },
+  "points": {
+    "accepted": true,
+    "reason": null,
+    "effort": "medium",
+    "points": 5,
+    "method_questions": 4
+  },
+  "record": {
+    "written": true,
+    "claims": {
+      "claim-001": "apparent_conflict",
+      "claim-008": "apparent_support",
+      "claim-002": "apparent_support",
+      "claim-005": "apparent_conflict",
+      "claim-006": "apparent_support"
+    },
+    "repairs": []
+  },
+  "audit_calls": 47,
+  "ended": "2026-12-06T06:04:03.820970+00:00"
+}

@@ -1,0 +1,53 @@
+{#- Step 1 of the claim-finding conversation. -#}
+Step 1 of 3: the purpose and the objectives.
+Establish the purpose before proposing answers or choosing claims.
+
+1. Read all of the documentation, including its framing, model description, experiments or analyses, discussion, limitations and tables.
+2. Classify the documentation as `research_paper`, `model_description`, `mixed` or `other`.
+   This describes the documentation, not the quality of the work.
+   A model manual may explain a construction and its intended use without reporting a research study.
+3. Summarize the central purpose in one or two sentences and quote the documentation establishing it.
+   Identify the phenomenon or methodological problem and the role the model is intended to play.
+   Do not infer that an intended capability has been achieved.
+4. Identify the few central research questions or modeling objectives needed to explain that purpose, with the IDs `objective-001`, `objective-002` and so on.
+   Use kind `question` for an inquiry and `objective` for an intended modeling or methodological contribution.
+   Preserve important population, configuration, application or experimental scope.
+5. Mark formulation `explicit` when the author directly states the question or objective, even if faithfully paraphrased, and `inferred` when you reconstruct it from the documentation.
+   An inferred formulation must remain supported by quoted documentation and must not invent a study, comparison, hypothesis or outcome.
+6. Check each item against the documentation as a whole.
+   Do not turn individual controls, data formats, equations or procedures into research questions merely because they are described.
+   Do not impose one objective per section or mechanism; keep separate objectives only when they represent substantively different parts of the purpose.
+
+For example, a stated aim to explain market concentration is an objective.
+A rule that firms imitate profitable neighbors does not establish that the model explains concentration.
+Whether the author claims to have answered the question belongs to the next step.
+
+If no central purpose can be established, leave out `[purpose]` and explain why in `open_questions`.
+If no supported questions or objectives can be identified, leave out `[[objectives]]` and explain why.
+Do not pad the answer or invent questions so that later steps have something to extract.
+Put each point the documentation leaves unclear about the purpose or the objectives in `open_questions`.
+The purpose and every objective need at least one quote.
+
+Then write `/out/{{ file }}`, for example:
+
+```toml
+document_type = "model_description"
+open_questions = ['''The documentation does not say which policy is the baseline.''']
+
+[purpose]
+summary = '''A model of how two vaccination policies affect disease prevalence in a town.'''
+
+[[purpose.citations]]
+path = "README.md"
+quote = '''This model compares two vaccination policies'''
+
+[[objectives]]
+objective_id = "objective-001"
+kind = "question"
+statement = '''Does policy A lower prevalence compared with policy B?'''
+formulation = "explicit"
+
+[[objectives.citations]]
+path = "README.md"
+quote = '''Does policy A lower prevalence?'''
+```

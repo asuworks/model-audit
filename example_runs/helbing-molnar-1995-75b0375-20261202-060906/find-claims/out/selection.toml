@@ -1,0 +1,64 @@
+open_questions = [
+'''Purpose re-checked against the whole documentation: the release is a model/implementation description whose only reported outcomes are mechanics-focused test results, so the strongest finding candidate is verification evidence rather than a crowd-dynamics result. No candidate overstated this.''',
+'''Scope uncertainty for the selected specifications: `docs/mods.md` is the Julia narrative documentation, while the README key features describe the repository generally, so the documentation does not state cleanly whether a given defining specification (for example the all-pairs, no-cutoff repulsion) is asserted for both artifacts or only for the Julia one. The ambiguity is left in the claims rather than resolved here.''',
+'''The dated NetLogo pass set (2026-08-16) is described as recorded evidence, but the documentation does not identify a log, run identifier or commit, so whether the recorded evidence corresponds to the current committed source is not established by the documentation.''',
+'''No missed claim was recorded: the remaining documented specifications (speed clamping at `desired_speed`, optional attraction, synchronous stepping and snapshot remainder handling) are either entailed by claim-001 at the level the documentation states them or are operational interface details the documentation does not tie to the contribution.''',
+]
+
+[[selected_claims]]
+claim_id = "claim-001"
+why_fundamental = '''It is the model itself: the documentation's central purpose is to provide a partial replication of the Helbing-Molnar social force model, and the additive driving/repulsion/border/attraction/noise equation of motion is the construction every other documented mechanism and test is organised around.'''
+contribution_if_false = '''If pedestrian motion were not given as this summed equation, the release would no longer be a replication of the 1995 social force model; the claimed explanatory stance ("forces" rather than decisions) and the force-mechanics tests would lose their object.'''
+
+[[selected_claims.centrality_citations]]
+path = "README.md"
+quote = '''The Social Force Model describes pedestrian motion as the result of driving, repulsive, and stochastic forces.'''
+shows = "the additive-force description is the model's stated content"
+
+[[selected_claims.centrality_citations]]
+path = "docs/mods.md"
+quote = '''The model treats pedestrians as autonomous agents subject to a set of additive forces. The total acceleration of a pedestrian is the result of three primary mechanisms:'''
+
+[[selected_claims]]
+claim_id = "claim-002"
+why_fundamental = '''The exponential surface-distance repulsion is the model's distinguishing social-force mechanism and is the only force law for which the documentation reports a dedicated check in the recorded pass set (the exponential surface-distance ratio check); the all-pairs, no-cutoff choice is presented as the way this law is actually evaluated.'''
+contribution_if_false = '''If repulsion did not decay exponentially in surface distance with `interaction_range` as decay length, the documented model would be a different interaction model, and the reported ratio check together with the "simplified partial replication" scope would need substantial revision.'''
+
+[[selected_claims.centrality_citations]]
+path = "README.md"
+quote = '''- **Pedestrian Repulsion**: Exponential surface-distance repulsion; `interaction_range` acts as the decay length, and forces are computed as all-pairs O(N²).'''
+shows = "the repulsion law is listed as a key feature of the release"
+
+[[selected_claims.centrality_citations]]
+path = "docs/mods.md"
+quote = '''*   **Repulsive Social Forces:** Pedestrian–pedestrian repulsion decays exponentially with surface distance. `interaction_range` is the decay length, and the implementation evaluates all pairs (`O(N^2)`) rather than using a cutoff neighborhood.'''
+
+[[selected_claims]]
+claim_id = "claim-004"
+why_fundamental = '''It is the release's only reported outcome and the substance of the second stated objective: the documentation offers reproducible, mechanics-focused verification in place of emergent-pattern validation, and this pass set on pinned NetLogo 7.0.4 is the evidence presented for that contribution.'''
+contribution_if_false = '''If the pass set did not hold, the release would have no demonstrated mechanics-focused verification at all, and its stated basis for being a partial implementation that reproducible checks support would collapse.'''
+
+[[selected_claims.centrality_citations]]
+path = "README.md"
+quote = '''The NetLogo implementation is a partial implementation that passes mechanics-focused headless tests under pinned NetLogo 7.0.4; it is not a validated full replication or a Julia-parity claim.'''
+shows = "passing mechanics-focused tests is the claimed standing of the artifact"
+
+[[selected_claims.centrality_citations]]
+path = "src/netlogo/README.md"
+quote = '''This is a partial implementation that passes mechanics-focused headless tests under pinned NetLogo 7.0.4.'''
+shows = "the scope statement rests on this pass set"
+
+[[excluded_claims]]
+claim_id = "claim-003"
+reason = "peripheral"
+explanation = '''Boundary force plus radius-aware confinement, and bottleneck wall/doorway nonpenetration, are domain-keeping mechanics. The documentation never connects them to a crowd-dynamics explanation or to any claimed emergent outcome; they appear as verification targets, not as part of the explanatory construction.'''
+
+[[excluded_claims]]
+claim_id = "claim-005"
+reason = "redundant"
+explanation = '''Seeded reproducibility and the deterministic fingerprint are substantially represented by claim-004, whose recorded pass set explicitly includes deterministic stepping and the deterministic-fingerprint self-test.'''
+
+[[excluded_claims]]
+claim_id = "claim-006"
+reason = "redundant"
+explanation = '''"Movement is treated as a response to forces rather than conscious, strategic decisions" restates the additive-force construction of claim-001, and the remaining items are a list of factors the model deliberately omits rather than a substantive assertion about what the model represents.'''

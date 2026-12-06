@@ -1,0 +1,412 @@
+; Helbing and Molnar (1995) social force model - partial NetLogo implementation
+; Traceability: IMPL-NL-PLAN, NL-SETUP-01, NL-MECH-01, NL-MECH-07, NL-MECH-08, NL-MECH-09.
+
+breed [ pedestrians pedestrian ]
+
+globals [
+  model-version
+  scenario
+  run-seed
+  self-tests-passed?
+  pedestrian-count
+  corridor-width
+  corridor-height
+  pedestrian-radius
+  desired-speed
+  dt
+  tau
+  max-speed
+  pedestrian-repulsion-strength
+  pedestrian-repulsion-range
+  pedestrian-anisotropy
+  boundary-strength
+  boundary-range
+  noise-sigma
+  bottleneck-wall-x
+  gap-center-y
+  gap-width
+  next-pedestrian-id
+]
+
+pedestrians-own [
+  pedestrian-id
+  vx
+  vy
+  next-vx
+  next-vy
+  desired-vx
+  desired-vy
+  radius
+  direction-label
+  force-x
+  force-y
+  desired-force-x
+  desired-force-y
+  pedestrian-force-x
+  pedestrian-force-y
+  boundary-force-x
+  boundary-force-y
+  noise-force-x
+  noise-force-y
+  next-x
+  next-y
+]
+
+to setup-defaults
+  set-default-parameters
+  setup
+end
+
+to set-default-parameters
+  set model-version "0.2.0"
+  set scenario "corridor"
+  set run-seed 1995
+  set pedestrian-count 40
+  set corridor-width 40
+  set corridor-height 12
+  set pedestrian-radius 0.3
+  set desired-speed 1.3
+  set dt 0.05
+  set tau 0.5
+  set max-speed 1.8
+  set pedestrian-repulsion-strength 2.5
+  set pedestrian-repulsion-range 0.8
+  set pedestrian-anisotropy 0.35
+  set boundary-strength 10
+  set boundary-range 0.5
+  set noise-sigma 0
+  set bottleneck-wall-x (corridor-width / 2)
+  set gap-center-y (corridor-height / 2)
+  set gap-width 3.0
+end
+
+to setup
+  if not (member? scenario ["corridor" "bottleneck"]) [
+    error (word "Unsupported scenario: " scenario)
+  ]
+
+  set model-version "0.2.0"
+  random-seed run-seed
+  clear-turtles
+  clear-patches
+  clear-drawing
+  resize-world 0 corridor-width 0 corridor-height
+  set-patch-size 12
+  ask patches [ set pcolor white ]
+  set next-pedestrian-id 0
+  if scenario = "bottleneck" [
+    let gap-bounds bottleneck-gap-bounds
+  ]
+  setup-pedestrians
+  reset-ticks
+end
+
+to setup-pedestrians
+  let east-count floor (pedestrian-count / 2)
+  let west-count pedestrian-count - east-count
+  let x-min pedestrian-radius
+  let y-min pedestrian-radius
+  let y-max max list y-min (corridor-height - pedestrian-radius)
+
+  if scenario = "corridor" [
+    let split-point corridor-width / 2
+    let east-x-max max list x-min (split-point - pedestrian-radius)
+    let west-x-min min list (corridor-width - pedestrian-radius) (split-point + pedestrian-radius)
+    create-pedestrian-group east-count "eastbound" blue desired-speed 0 x-min east-x-max y-min y-max 90
+    create-pedestrian-group west-count "westbound" red (- desired-speed) 0 west-x-min (corridor-width - pedestrian-radius) y-min y-max 270
+  ]
+
+  if scenario = "bottleneck" [
+    let east-x-max max list x-min (bottleneck-wall-x - pedestrian-radius)
+    let west-x-min min list (corridor-width - pedestrian-radius) (bottleneck-wall-x + pedestrian-radius)
+    create-pedestrian-group east-count "eastbound" blue desired-speed 0 x-min east-x-max y-min y-max 90
+    create-pedestrian-group west-count "westbound" red (- desired-speed) 0 west-x-min (corridor-width - pedestrian-radius) y-min y-max 270
+  ]
+end
+
+to create-pedestrian-group [agent-count group-label ped-color desired-x desired-y x-min x-max y-min y-max heading-value]
+  if agent-count <= 0 [ stop ]
+
+  create-pedestrians agent-count [
+    set pedestrian-id next-pedestrian-id
+    set next-pedestrian-id next-pedestrian-id + 1
+    set direction-label group-label
+    set color ped-color
+    set radius pedestrian-radius
+    set vx 0
+    set vy 0
+    set next-vx 0
+    set next-vy 0
+    set desired-vx desired-x
+    set desired-vy desired-y
+    set shape "person"
+    set size (2 * radius)
+    set heading heading-value
+    setxy (bounded-random x-min x-max) (bounded-random y-min y-max)
+  ]
+end
+
+to go
+  if not any? pedestrians [ stop ]
+
+  let ordered-pedestrians sort-on [pedestrian-id] pedestrians
+  foreach ordered-pedestrians [ focal-pedestrian ->
+    ask focal-pedestrian [ compute-next-state ordered-pedestrians ]
+  ]
+  foreach ordered-pedestrians [ focal-pedestrian ->
+    ask focal-pedestrian [ commit-next-state ]
+  ]
+
+  tick
+end
+
+to compute-next-state [ordered-pedestrians]
+  let desired-force-vector desired-force
+  set desired-force-x item 0 desired-force-vector
+  set desired-force-y item 1 desired-force-vector
+  set pedestrian-force-x 0
+  set pedestrian-force-y 0
+
+  foreach ordered-pedestrians [ neighbor-pedestrian ->
+    if [pedestrian-id] of neighbor-pedestrian != pedestrian-id [
+      let pair-force pedestrian-repulsion-vector self neighbor-pedestrian
+      set pedestrian-force-x (pedestrian-force-x + item 0 pair-force)
+      set pedestrian-force-y (pedestrian-force-y + item 1 pair-force)
+    ]
+  ]
+
+  let boundary-force boundary-force-vector
+  set boundary-force-x item 0 boundary-force
+  set boundary-force-y item 1 boundary-force
+
+  let noise-scale max list noise-sigma 0
+  ifelse noise-scale > 0 [
+    set noise-force-x random-normal 0 noise-scale
+    set noise-force-y random-normal 0 noise-scale
+  ] [
+    set noise-force-x 0
+    set noise-force-y 0
+  ]
+
+  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)
+  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)
+
+  set next-vx (vx + force-x * dt)
+  set next-vy (vy + force-y * dt)
+
+  let limited limited-velocity next-vx next-vy
+  set next-vx item 0 limited
+  set next-vy item 1 limited
+
+  set next-x (xcor + next-vx * dt)
+  set next-y (ycor + next-vy * dt)
+  apply-nonpenetration
+end
+
+to commit-next-state
+  set vx next-vx
+  set vy next-vy
+  setxy next-x next-y
+end
+
+to-report desired-force
+  let tau-safe max list tau 0.0001
+  report list ((desired-vx - vx) / tau-safe) ((desired-vy - vy) / tau-safe)
+end
+
+to-report limited-velocity [candidate-vx candidate-vy]
+  let speed sqrt ((candidate-vx * candidate-vx) + (candidate-vy * candidate-vy))
+  let speed-cap max list max-speed 0
+  if speed-cap = 0 [ report list 0 0 ]
+  if speed > speed-cap and speed > 0 [
+    report list ((candidate-vx / speed) * speed-cap) ((candidate-vy / speed) * speed-cap)
+  ]
+  report list candidate-vx candidate-vy
+end
+
+to-report pedestrian-repulsion-vector [focal-pedestrian neighbor-pedestrian]
+  let delta-x ([xcor] of focal-pedestrian - [xcor] of neighbor-pedestrian)
+  let delta-y ([ycor] of focal-pedestrian - [ycor] of neighbor-pedestrian)
+  let separation sqrt ((delta-x * delta-x) + (delta-y * delta-y))
+  if separation = 0 [
+    set delta-x 1
+    set delta-y 0
+    set separation 0.000001
+  ]
+
+  let desired-length sqrt ((([desired-vx] of focal-pedestrian) * ([desired-vx] of focal-pedestrian)) + (([desired-vy] of focal-pedestrian) * ([desired-vy] of focal-pedestrian)))
+  let dir-x 1
+  let dir-y 0
+  if desired-length > 0 [
+    set dir-x ([desired-vx] of focal-pedestrian / desired-length)
+    set dir-y ([desired-vy] of focal-pedestrian / desired-length)
+  ]
+
+  let to-other-x (- delta-x)
+  let to-other-y (- delta-y)
+  let frontness (((to-other-x / separation) * dir-x) + ((to-other-y / separation) * dir-y))
+  set frontness max list -1 min list 1 frontness
+  let backweight max list 0 min list 1 pedestrian-anisotropy
+  let perception-weight (backweight + ((1 - backweight) * ((frontness + 1) / 2)))
+  let range-safe max list pedestrian-repulsion-range 0.0001
+  let magnitude pedestrian-repulsion-strength * perception-weight * exp ((([radius] of focal-pedestrian) + [radius] of neighbor-pedestrian - separation) / range-safe)
+
+  report list ((delta-x / separation) * magnitude) ((delta-y / separation) * magnitude)
+end
+
+to-report boundary-force-vector
+  let fx 0
+  let fy 0
+
+  let bottom-force segment-force 0 0 corridor-width 0 boundary-strength boundary-range
+  set fx fx + item 0 bottom-force
+  set fy fy + item 1 bottom-force
+
+  let top-force segment-force corridor-width corridor-height 0 corridor-height boundary-strength boundary-range
+  set fx fx + item 0 top-force
+  set fy fy + item 1 top-force
+
+  let left-force segment-force 0 corridor-height 0 0 boundary-strength boundary-range
+  set fx fx + item 0 left-force
+  set fy fy + item 1 left-force
+
+  let right-force segment-force corridor-width 0 corridor-width corridor-height boundary-strength boundary-range
+  set fx fx + item 0 right-force
+  set fy fy + item 1 right-force
+
+  if scenario = "bottleneck" [
+    let gap-bounds bottleneck-gap-bounds
+    let gap-bottom item 0 gap-bounds
+    let gap-top item 1 gap-bounds
+    let lower-wall segment-force bottleneck-wall-x 0 bottleneck-wall-x gap-bottom boundary-strength boundary-range
+    let upper-wall segment-force bottleneck-wall-x gap-top bottleneck-wall-x corridor-height boundary-strength boundary-range
+    set fx fx + (item 0 lower-wall) + (item 0 upper-wall)
+    set fy fy + (item 1 lower-wall) + (item 1 upper-wall)
+  ]
+
+  report list fx fy
+end
+
+to-report segment-force [ax ay bx by strength decay-range]
+  let px xcor
+  let py ycor
+  let abx (bx - ax)
+  let aby (by - ay)
+  let apx (px - ax)
+  let apy (py - ay)
+  let denom ((abx * abx) + (aby * aby))
+  let t 0
+  if denom > 0 [
+    set t (((apx * abx) + (apy * aby)) / denom)
+  ]
+  if t < 0 [ set t 0 ]
+  if t > 1 [ set t 1 ]
+
+  let nearest-x (ax + (t * abx))
+  let nearest-y (ay + (t * aby))
+  let delta-x (px - nearest-x)
+  let delta-y (py - nearest-y)
+  let wall-distance sqrt ((delta-x * delta-x) + (delta-y * delta-y))
+  ifelse wall-distance = 0 [
+    let normal-x (- aby)
+    let normal-y abx
+    let normal-length sqrt ((normal-x * normal-x) + (normal-y * normal-y))
+    if normal-length = 0 [ report list 0 0 ]
+    set delta-x normal-x / normal-length
+    set delta-y normal-y / normal-length
+    set wall-distance 0.000001
+  ] [
+    set delta-x delta-x / wall-distance
+    set delta-y delta-y / wall-distance
+  ]
+
+  let range-safe max list decay-range 0.0001
+  let magnitude strength * exp ((radius - wall-distance) / range-safe)
+  report list (delta-x * magnitude) (delta-y * magnitude)
+end
+
+to apply-nonpenetration
+  let original-x xcor
+  let original-y ycor
+  let proposed-x next-x
+  let proposed-y next-y
+  let safe-x-min radius
+  let safe-x-max corridor-width - radius
+  let safe-y-min radius
+  let safe-y-max corridor-height - radius
+
+  set next-x clamp-number proposed-x safe-x-min safe-x-max
+  set next-y clamp-number proposed-y safe-y-min safe-y-max
+
+  if scenario = "bottleneck" [
+    let gap-bounds bottleneck-gap-bounds
+    let gap-bottom item 0 gap-bounds
+    let gap-top item 1 gap-bounds
+    let wall-x bottleneck-wall-x
+    let epsilon 0.000001
+    let crossed-wall? ((original-x < wall-x and next-x > wall-x) or (original-x > wall-x and next-x < wall-x))
+    let on-wall? (abs (original-x - wall-x) <= epsilon or abs (next-x - wall-x) <= epsilon)
+    let y-at-wall original-y
+    if proposed-x != original-x [
+      let t ((wall-x - original-x) / (proposed-x - original-x))
+      if t >= 0 and t <= 1 [
+        set y-at-wall (original-y + (t * (proposed-y - original-y)))
+      ]
+    ]
+
+    if crossed-wall? or (on-wall? and (proposed-y < gap-bottom or proposed-y > gap-top)) [
+      ifelse y-at-wall > gap-bottom and y-at-wall < gap-top [
+        set next-x clamp-number proposed-x safe-x-min safe-x-max
+        set next-y clamp-number proposed-y safe-y-min safe-y-max
+      ] [
+        ifelse original-x <= wall-x [
+          set next-x (wall-x - radius)
+        ] [
+          set next-x (wall-x + radius)
+        ]
+        set next-y clamp-number y-at-wall safe-y-min safe-y-max
+      ]
+    ]
+  ]
+
+  let dt-safe max list dt 0.0001
+  set next-vx ((next-x - original-x) / dt-safe)
+  set next-vy ((next-y - original-y) / dt-safe)
+end
+
+to-report clamp-number [value low high]
+  if value < low [ report low ]
+  if value > high [ report high ]
+  report value
+end
+
+to-report bounded-random [low high]
+  if high <= low [ report low ]
+  report low + random-float (high - low)
+end
+
+to-report bottleneck-gap-bounds
+  if gap-width <= (2 * pedestrian-radius) [
+    error (word "Invalid bottleneck gap width " gap-width " for pedestrian diameter " (2 * pedestrian-radius))
+  ]
+  let half-gap gap-width / 2
+  let safe-low (gap-center-y - half-gap + pedestrian-radius)
+  let safe-high (gap-center-y + half-gap - pedestrian-radius)
+  set safe-low max list pedestrian-radius safe-low
+  set safe-high min list (corridor-height - pedestrian-radius) safe-high
+  report list safe-low safe-high
+end
+
+to-report bottleneck-geometry
+  let gap-bounds bottleneck-gap-bounds
+  report (list bottleneck-wall-x (item 0 gap-bounds) (item 1 gap-bounds))
+end
+
+to-report setup-fingerprint
+  let ordered-pedestrians sort-on [pedestrian-id] pedestrians
+  let fingerprint (word model-version "|" scenario "|" run-seed "|" pedestrian-count "|" corridor-width "|" corridor-height "|" pedestrian-radius "|" desired-speed "|" dt "|" tau "|" max-speed "|" pedestrian-repulsion-strength "|" pedestrian-repulsion-range "|" pedestrian-anisotropy "|" boundary-strength "|" boundary-range "|" noise-sigma "|" bottleneck-wall-x "|" gap-center-y "|" gap-width)
+  foreach ordered-pedestrians [ agent-pedestrian ->
+    set fingerprint (word fingerprint "|" [pedestrian-id] of agent-pedestrian "," precision [xcor] of agent-pedestrian 4 "," precision [ycor] of agent-pedestrian 4 "," [direction-label] of agent-pedestrian)
+  ]
+  report fingerprint
+end

@@ -1,0 +1,16 @@
+data: {"id":"chatcmpl-25c783a1-dda3-4275-baa7-de3414be38ca","object":"chat.completion.chunk","created":1796534680,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"role":"assistant","content":""},"logprobs":null,"finish_reason":null}],"prompt_token_ids":null,"prompt_text":null}
+
+data: {"id":"chatcmpl-25c783a1-dda3-4275-baa7-de3414be38ca","object":"chat.completion.chunk","created":1796534680,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"id":"chatcmpl-tool-bad475c2266200a3","type":"function","index":0,"function":{"name":"read"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-25c783a1-dda3-4275-baa7-de3414be38ca","object":"chat.completion.chunk","created":1796534680,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\"path\": \""}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-25c783a1-dda3-4275-baa7-de3414be38ca","object":"chat.completion.chunk","created":1796534680,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"/bundle/src/netlogo/tests/smoke-experiments.md"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-25c783a1-dda3-4275-baa7-de3414be38ca","object":"chat.completion.chunk","created":1796534680,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\"}"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-25c783a1-dda3-4275-baa7-de3414be38ca","object":"chat.completion.chunk","created":1796534680,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{},"logprobs":null,"finish_reason":"tool_calls","stop_reason":null,"token_ids":null}]}
+
+data: {"choices":[],"created":1796534680,"id":"chatcmpl-25c783a1-dda3-4275-baa7-de3414be38ca","model":"deepseek-v4-1-flash","object":"chat.completion.chunk","system_fingerprint":"vllm-0.28.1rc1.dev944+gced6857af-tp8-ep-5cc91ed8","usage":{"co2_g":0.501303,"completion_tokens":51,"completion_tokens_details":{"reasoning_tokens":0},"energy_wh":1.487545,"prompt_tokens":5908,"total_tokens":5959}}
+
+data: [DONE]
+

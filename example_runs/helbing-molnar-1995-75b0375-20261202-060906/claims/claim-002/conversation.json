@@ -1,0 +1,16 @@
+{
+  "started": "2026-12-02T07:14:32.294172+00:00",
+  "ended": "2026-12-02T07:30:55.132533+00:00",
+  "ended_by": "closed",
+  "seconds": 982.838,
+  "prompts": 1,
+  "pi_exit_code": 0,
+  "oom_killed": false,
+  "peak_memory_bytes": 86769664,
+  "proxy_refusals": 0,
+  "calls": 5,
+  "calls_with_usage": 5,
+  "input_tokens": 104142,
+  "output_tokens": 4322,
+  "seconds_in_calls": 980.498
+}

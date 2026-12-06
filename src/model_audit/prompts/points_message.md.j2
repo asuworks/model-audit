@@ -1,0 +1,39 @@
+{#- The points call's message: everything the audit established, each item with its ID. -#}
+THE SUBMISSION
+Documentation type: {{ purpose.document_type }}
+Purpose: {{ purpose.summary or "none established" }}
+{% for objective in purpose.objectives %}
+[{{ objective.objective_id }}] {{ objective.kind }}: {{ objective.statement }}
+{% endfor %}
+
+FILES IN THE RELEASE
+{% for file in files %}
+- {{ file.path }} ({{ file.kind }}{{ ", read by no step" if file.unread }})
+{% endfor %}
+{% for claim in claims %}
+
+CLAIM {{ claim.claim_id }}, ranked {{ claim.rank }} of {{ claims | length }}: {{ claim.outcome }}
+Statement: {{ claim.statement }}
+{% for cited in claim.claimed_in %}
+[{{ cited.id }}] the documentation states it at {{ cited.place }}: "{{ cited.text }}"
+{% endfor %}
+{% for note in claim.notes %}
+[{{ note.id }}] {{ note.kind }}: {{ note.text }}
+{% endfor %}
+{% for row in claim.rows %}
+[{{ row.id }}] {{ row.row }}: {{ row.finding }}. {{ row.because }}
+{% for cited in row.citations %}
+  [{{ cited.id }}] {{ cited.place }} ({{ cited.kind }}, {{ cited.relation }}): "{{ cited.text }}"
+{% endfor %}
+{% endfor %}
+{% endfor %}
+{% if questions %}
+
+OPEN QUESTIONS RECORDED BY EXTRACTION
+{% for question in questions %}
+[{{ question.id }}] {{ question.text }}
+{% endfor %}
+{% endif %}
+
+ANSWER FORM (JSON schema; your reply must fit it)
+{{ form }}

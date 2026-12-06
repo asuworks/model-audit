@@ -1,0 +1,28 @@
+services:
+  julia:
+    build:
+      context: .
+      dockerfile: src/julia/Dockerfile
+    image: helbing-social-force-julia:latest
+    volumes:
+      - ./src/julia:/app
+
+  netlogo:
+    build:
+      context: .
+      dockerfile: src/netlogo/Dockerfile
+    image: helbing-social-force-netlogo:latest
+    working_dir: /workspace
+    volumes:
+      - .:/workspace:ro
+    command: ["bash", "src/netlogo/tests/run-headless.sh"]
+
+  citation:
+    image: ghcr.io/scicodes/cffconvert:v2026.08@sha256:ad36c8d5e237605f260f380e762a58f76049d93305cddcb3ad6cd9f0a986957c
+    working_dir: /app
+    volumes:
+      - .:/app
+      - citation-venv:/app/.venv
+
+volumes:
+  citation-venv:

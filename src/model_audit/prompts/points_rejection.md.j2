@@ -1,0 +1,6 @@
+{#- What the points step sends back when an answer is not accepted. -#}
+Your answer was not accepted. Fix only these items and reply with the whole corrected JSON object:
+{%- for problem in problems %}
+
+- {{ problem }}
+{%- endfor %}

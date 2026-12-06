@@ -1,0 +1,398 @@
+; Headless self-tests for helbing_social_force.nlogox
+
+to run-self-tests
+  set self-tests-passed? false
+  test-setup-count-bounds
+  test-desired-force
+  test-limited-velocity
+  test-surface-distance-ratio
+  test-repulsion-direction-decay
+  test-anisotropy
+  test-boundary-interior-monotonic-symmetry
+  test-boundary-post-confinement-velocity
+  test-deterministic-setup-fingerprint
+  test-one-tick-execution
+  test-two-phase-snapshot-regression
+  test-bottleneck-left-right
+  test-bottleneck-diagonal-tunneling
+  test-bottleneck-centerline-vertical-entry
+  test-bottleneck-high-speed
+  test-invalid-gap
+  set self-tests-passed? true
+end
+
+to assert-true [condition message]
+  if not condition [ error message ]
+end
+
+to assert-close [actual expected tolerance message]
+  if abs (actual - expected) > tolerance [
+    error (word message " (expected " expected ", got " actual ")")
+  ]
+end
+
+to prepare-bottleneck-test
+  set-default-parameters
+  set scenario "bottleneck"
+  set pedestrian-count 1
+  set corridor-width 20
+  set corridor-height 10
+  set pedestrian-radius 0.3
+  set bottleneck-wall-x 10
+  set gap-center-y 5
+  set gap-width 4
+  set boundary-strength 0
+  set noise-sigma 0
+  set dt 1
+  set tau 0.25
+  set desired-speed 20
+  set max-speed 200
+  setup
+end
+
+to-report boundary-force-at [y-value]
+  let tester one-of pedestrians
+  ask tester [ setxy (corridor-width / 2) y-value ]
+  report [boundary-force-vector] of tester
+end
+
+to-report pair-force-from-values [focal-x focal-y focal-vx focal-vy focal-radius neighbor-x neighbor-y neighbor-radius]
+  let delta-x (focal-x - neighbor-x)
+  let delta-y (focal-y - neighbor-y)
+  let separation sqrt ((delta-x * delta-x) + (delta-y * delta-y))
+  if separation = 0 [
+    set delta-x 1
+    set delta-y 0
+    set separation 0.000001
+  ]
+
+  let desired-length sqrt ((focal-vx * focal-vx) + (focal-vy * focal-vy))
+  let dir-x 1
+  let dir-y 0
+  if desired-length > 0 [
+    set dir-x (focal-vx / desired-length)
+    set dir-y (focal-vy / desired-length)
+  ]
+
+  let to-other-x (- delta-x)
+  let to-other-y (- delta-y)
+  let frontness (((to-other-x / separation) * dir-x) + ((to-other-y / separation) * dir-y))
+  set frontness max list -1 min list 1 frontness
+  let backweight max list 0 min list 1 pedestrian-anisotropy
+  let perception-weight (backweight + ((1 - backweight) * ((frontness + 1) / 2)))
+  let range-safe max list pedestrian-repulsion-range 0.0001
+  let magnitude pedestrian-repulsion-strength * perception-weight * exp (((focal-radius + neighbor-radius - separation) / range-safe))
+  report list ((delta-x / separation) * magnitude) ((delta-y / separation) * magnitude)
+end
+
+to test-setup-count-bounds
+  set-default-parameters
+  set scenario "corridor"
+  set run-seed 17
+  set pedestrian-count 8
+  set corridor-width 20
+  set corridor-height 8
+  set pedestrian-radius 0.4
+  setup
+  assert-true (count pedestrians = 8) (word "Expected 8 pedestrians, found " count pedestrians)
+  ask pedestrians [
+    if xcor < radius or xcor > (corridor-width - radius) [ error (word "Pedestrian out of x bounds: " xcor) ]
+    if ycor < radius or ycor > (corridor-height - radius) [ error (word "Pedestrian out of y bounds: " ycor) ]
+  ]
+end
+
+to test-desired-force
+  set-default-parameters
+  set scenario "corridor"
+  set pedestrian-count 1
+  set desired-speed 1.5
+  set tau 0.25
+  setup
+  ask one-of pedestrians [
+    set vx 0
+    set vy 0
+    set desired-vx desired-speed
+    set desired-vy 0
+    let force desired-force
+    assert-close (item 0 force) (desired-speed / tau) 0.000001 "Desired force x mismatch"
+    assert-close (item 1 force) 0 0.000001 "Desired force y mismatch"
+  ]
+end
+
+to test-limited-velocity
+  set-default-parameters
+  set max-speed 1.25
+  let clamped limited-velocity 3 4
+  assert-close (sqrt ((item 0 clamped * item 0 clamped) + (item 1 clamped * item 1 clamped))) 1.25 0.000001 "Limited velocity should clamp magnitude"
+  let passthrough limited-velocity 0.5 0.5
+  assert-close (item 0 passthrough) 0.5 0.000001 "Limited velocity should preserve sub-limit x"
+  assert-close (item 1 passthrough) 0.5 0.000001 "Limited velocity should preserve sub-limit y"
+end
+
+to test-surface-distance-ratio
+  set-default-parameters
+  set pedestrian-anisotropy 1
+  set pedestrian-repulsion-strength 2.0
+  set pedestrian-repulsion-range 0.5
+  let focal-force-1 pair-force-from-values 5 4 0 0 0.3 5.8 4 0.3
+  let focal-force-2 pair-force-from-values 5 4 0 0 0.3 6.3 4 0.3
+  let mag-1 sqrt ((item 0 focal-force-1 * item 0 focal-force-1) + (item 1 focal-force-1 * item 1 focal-force-1))
+  let mag-2 sqrt ((item 0 focal-force-2 * item 0 focal-force-2) + (item 1 focal-force-2 * item 1 focal-force-2))
+  assert-close (mag-1 / mag-2) exp 1 0.000001 "Exponential surface-distance ratio mismatch"
+end
+
+to test-repulsion-direction-decay
+  set-default-parameters
+  set scenario "corridor"
+  set pedestrian-count 2
+  set corridor-width 20
+  set corridor-height 8
+  set noise-sigma 0
+  setup
+  let focal one-of pedestrians with [pedestrian-id = 0]
+  let neighbor one-of pedestrians with [pedestrian-id = 1]
+  ask focal [
+    setxy 5 4
+    set desired-vx desired-speed
+    set desired-vy 0
+  ]
+  ask neighbor [
+    setxy 6 4
+    set desired-vx desired-speed
+    set desired-vy 0
+  ]
+  let close-force [pedestrian-repulsion-vector focal self] of neighbor
+  ask neighbor [ setxy 8 4 ]
+  let far-force [pedestrian-repulsion-vector focal self] of neighbor
+  assert-true (item 0 close-force < 0) "Repulsion should point away from the nearby pedestrian"
+  assert-true ((abs (item 0 close-force)) > (abs (item 0 far-force))) "Repulsion should decay with distance"
+end
+
+to test-anisotropy
+  set-default-parameters
+  set scenario "corridor"
+  set pedestrian-count 3
+  set corridor-width 20
+  set corridor-height 8
+  setup
+  let focal one-of pedestrians with [pedestrian-id = 0]
+  let front-agent one-of pedestrians with [pedestrian-id = 1]
+  let rear-agent one-of pedestrians with [pedestrian-id = 2]
+  ask focal [
+    setxy 10 4
+    set desired-vx desired-speed
+    set desired-vy 0
+  ]
+  ask front-agent [ setxy 11 4 ]
+  ask rear-agent [ setxy 9 4 ]
+  let front-force [pedestrian-repulsion-vector focal self] of front-agent
+  let back-force [pedestrian-repulsion-vector focal self] of rear-agent
+  assert-true ((abs (item 0 front-force)) > (abs (item 0 back-force))) "Anisotropic perception should weight front pedestrians more than rear pedestrians"
+end
+
+to test-boundary-interior-monotonic-symmetry
+  set-default-parameters
+  set scenario "corridor"
+  set pedestrian-count 1
+  set corridor-width 20
+  set corridor-height 10
+  set boundary-strength 10
+  set boundary-range 0.5
+  setup
+  let near-bottom boundary-force-at (pedestrian-radius + 0.05)
+  let farther-bottom boundary-force-at (pedestrian-radius + 0.20)
+  let mid-force boundary-force-at (corridor-height / 2)
+  let near-top boundary-force-at (corridor-height - pedestrian-radius - 0.05)
+  assert-true (item 1 near-bottom > 0) "Boundary force should point inward from the bottom wall"
+  assert-true (item 1 near-top < 0) "Boundary force should point inward from the top wall"
+  assert-close (item 1 near-bottom) (- (item 1 near-top)) 0.000001 "Boundary symmetry mismatch"
+  assert-true ((abs (item 1 near-bottom)) > (abs (item 1 farther-bottom))) "Boundary force should decay as distance increases"
+  assert-true ((abs (item 1 mid-force)) < (abs (item 1 near-bottom))) "Interior boundary force should be smaller than near-wall force"
+end
+
+to test-boundary-post-confinement-velocity
+  set-default-parameters
+  set scenario "corridor"
+  set pedestrian-count 1
+  set corridor-width 20
+  set corridor-height 10
+  set boundary-strength 0
+  set boundary-range 0.5
+  set dt 1
+  set tau 0.1
+  set max-speed 100
+  setup
+  ask one-of pedestrians [
+    setxy 10 (pedestrian-radius + 0.05)
+    set vx 0
+    set vy 0
+    set desired-vx 0
+    set desired-vy -1
+  ]
+  go
+  ask one-of pedestrians [
+    assert-close vy (- 0.05) 0.000001 "Post-confinement velocity should match the confined displacement"
+    assert-close ycor pedestrian-radius 0.000001 "Pedestrian should be confined to the lower boundary"
+  ]
+end
+
+to test-deterministic-setup-fingerprint
+  set-default-parameters
+  set scenario "corridor"
+  set run-seed 12345
+  set pedestrian-count 6
+  set corridor-width 18
+  set corridor-height 8
+  setup
+  let fingerprint-1 setup-fingerprint
+  setup
+  let fingerprint-2 setup-fingerprint
+  assert-true (fingerprint-1 = fingerprint-2) "Setup fingerprint should be deterministic for a fixed seed and parameters"
+end
+
+to test-one-tick-execution
+  set-default-parameters
+  set scenario "corridor"
+  set run-seed 222
+  set pedestrian-count 2
+  set noise-sigma 0
+  setup
+  let before setup-fingerprint
+  go
+  assert-true (ticks = 1) (word "Expected one tick, found " ticks)
+  let after setup-fingerprint
+  assert-true (before != after) "One-tick execution should change the model state"
+end
+
+to test-two-phase-snapshot-regression
+  set-default-parameters
+  set scenario "corridor"
+  set pedestrian-count 2
+  set corridor-width 20
+  set corridor-height 8
+  set boundary-strength 0
+  set noise-sigma 0
+  set pedestrian-anisotropy 1
+  set dt 0.2
+  set tau 1
+  set max-speed 100
+  setup
+  let left-agent one-of pedestrians with [pedestrian-id = 0]
+  let right-agent one-of pedestrians with [pedestrian-id = 1]
+  ask left-agent [
+    setxy 5 4
+    set vx 0
+    set vy 0
+    set desired-vx 0
+    set desired-vy 0
+  ]
+  ask right-agent [
+    setxy 7 4
+    set vx 0
+    set vy 0
+    set desired-vx 0
+    set desired-vy 0
+  ]
+  let left-x [xcor] of left-agent
+  let left-y [ycor] of left-agent
+  let left-radius [radius] of left-agent
+  let right-x [xcor] of right-agent
+  let right-y [ycor] of right-agent
+  let right-radius [radius] of right-agent
+  let left-force pair-force-from-values left-x left-y 0 0 left-radius right-x right-y right-radius
+  let right-force pair-force-from-values right-x right-y 0 0 right-radius left-x left-y left-radius
+  let expected-left-x left-x + ((item 0 left-force) * dt * dt)
+  let expected-left-y left-y + ((item 1 left-force) * dt * dt)
+  let expected-right-x right-x + ((item 0 right-force) * dt * dt)
+  let expected-right-y right-y + ((item 1 right-force) * dt * dt)
+  go
+  assert-close [xcor] of left-agent expected-left-x 0.000001 "Snapshot regression failed for left pedestrian x"
+  assert-close [ycor] of left-agent expected-left-y 0.000001 "Snapshot regression failed for left pedestrian y"
+  assert-close [xcor] of right-agent expected-right-x 0.000001 "Snapshot regression failed for right pedestrian x"
+  assert-close [ycor] of right-agent expected-right-y 0.000001 "Snapshot regression failed for right pedestrian y"
+end
+
+to test-bottleneck-left-right
+  prepare-bottleneck-test
+  ask one-of pedestrians [
+    setxy 8 5
+    set vx 0
+    set vy 0
+    set desired-vx desired-speed
+    set desired-vy 0
+  ]
+  go
+  assert-true ([xcor] of one-of pedestrians > bottleneck-wall-x) "Bottleneck passage from left to right failed"
+
+  prepare-bottleneck-test
+  ask one-of pedestrians [
+    setxy 12 5
+    set vx 0
+    set vy 0
+    set desired-vx (- desired-speed)
+    set desired-vy 0
+  ]
+  go
+  assert-true ([xcor] of one-of pedestrians < bottleneck-wall-x) "Bottleneck passage from right to left failed"
+end
+
+to test-bottleneck-diagonal-tunneling
+  prepare-bottleneck-test
+  ask one-of pedestrians [
+    setxy 8 2.4
+    set vx 0
+    set vy 0
+    set desired-vx 20
+    set desired-vy 8
+  ]
+  go
+  assert-true ([xcor] of one-of pedestrians <= bottleneck-wall-x - pedestrian-radius + 0.000001) "Diagonal tunneling through the bottleneck wall should be blocked"
+end
+
+to test-bottleneck-centerline-vertical-entry
+  prepare-bottleneck-test
+  ask one-of pedestrians [
+    setxy bottleneck-wall-x 3
+    set vx 0
+    set vy 0
+    set desired-vx 0
+    set desired-vy 10
+  ]
+  go
+  assert-true ([xcor] of one-of pedestrians < bottleneck-wall-x) "Centerline vertical wall entry should be confined to one side"
+end
+
+to test-bottleneck-high-speed
+  prepare-bottleneck-test
+  set desired-speed 100
+  set max-speed 200
+  setup
+  ask one-of pedestrians [
+    setxy 7 5
+    set vx 0
+    set vy 0
+    set desired-vx 100
+    set desired-vy 0
+  ]
+  go
+  assert-true ([xcor] of one-of pedestrians > bottleneck-wall-x) "High-speed doorway passage should succeed through the gap"
+end
+
+to test-invalid-gap
+  set-default-parameters
+  set scenario "bottleneck"
+  set pedestrian-count 1
+  set corridor-width 20
+  set corridor-height 10
+  set pedestrian-radius 0.3
+  set bottleneck-wall-x 10
+  set gap-center-y 5
+  set gap-width 0.5
+  let failed? false
+  carefully [
+    setup
+  ] [
+    set failed? true
+  ]
+  assert-true failed? "Invalid bottleneck gap width should raise an error"
+end

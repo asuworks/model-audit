@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "prepared_at": "2026-12-06T05:23:30.907311+00:00",
+  "kind": "prepared_release",
+  "release_url": "https://github.com/comses-education/helbing-molnar-1995",
+  "excluded": [
+    "omf-artifacts"
+  ],
+  "snapshot_sha256": "7ec7c407ca7fca9a3364b8c3f3615821336f172ed72680da1f7786ea10c28d99",
+  "documents": [
+    ".github/prompts/refactor-julia.md",
+    "AGENTS.md",
+    "README.md",
+    "docs/mods.md",
+    "src/julia/README.md",
+    "src/netlogo/README.md",
+    "src/netlogo/tests/smoke-experiments.md"
+  ],
+  "preparation": "preparation.json",
+  "implementation": [
+    "docker-compose.yml",
+    "src/julia/Dockerfile",
+    "src/julia/scripts/run_simulation.jl",
+    "src/julia/src/HelbingSocialForce.jl",
+    "src/julia/test/runtests.jl",
+    "src/netlogo/Dockerfile",
+    "src/netlogo/helbing_social_force.nlogox",
+    "src/netlogo/helbing_social_force.nls",
+    "src/netlogo/tests/self_tests.nls"
+  ],
+  "derivations": [],
+  "limitations": [],
+  "files": {
+    "inputs/.github/prompts/refactor-julia.md": "43a09a7c385124c29b1ddb019d5b47c494da1178223c61794f35f0b5792b69d8",
+    "inputs/.gitignore": "c4a7314d86cbd3fbd7fbc139e0ec488ef1f904a3d0a9abb39b0cabf7ad3e95eb",
+    "inputs/AGENTS.md": "46fbda63a5988e78c53383c35ba8e2b98a92c8a134cdb8b546ad499984743edb",
+    "inputs/CITATION.cff": "5d413e7e0e9749654423b9b1062e2a627048016bc05f60b58532f7342719f8c0",
+    "inputs/LICENSE": "c55bad111dc81a0ba248de75664712a8c596ee282c3379dc5a55abd8d77960c7",
+    "inputs/Makefile": "b87306cd02af9e4c94d00d66b742c9182a2330e2c31eacecda87d32bece89c08",
+    "inputs/README.md": "89941ffe4b06790216db18b543562c935ed4f76b1aa33e71b00f80a9b44ca4df",
+    "inputs/citation.bib": "e090b067cef3177b6fcb5b9374e2b65cacb77f5593d628179dbe0270b89e7125",
+    "inputs/codemeta.json": "6ca326e01a7dd30b22ead215de397e2925a02a5d122e4d38aa987d43e3d61a6b",
+    "inputs/docker-compose.yml": "1fac4c47d23eb7caec1c801db34734726cfddca5b61d1c699353697a0066dfae",
+    "inputs/docs/mods.md": "49a7d490370245297acbb8e42b57fdf18251442fbb216939d695b22013c1708c",
+    "inputs/src/julia/Dockerfile": "9f3279d87b93dce6a8bfad2a669eb96a84ac487563792ddf2f6cf8105159db8a",
+    "inputs/src/julia/Manifest.toml": "3ca7a83426b7c3af582b53f8a5b92dd6a998453df6178757a69570531b2aa3c8",
+    "inputs/src/julia/Project.toml": "c766e487026dd56fe32a42b25d9502287f69bffe05ef0690c0d847bc0419f165",
+    "inputs/src/julia/README.md": "75c2b27095e91ca4df4c61c3b4e897ddc557e26a3b52411a3a388962c9ec8ada",
+    "inputs/src/julia/scripts/run_simulation.jl": "c1b0a1a44e1a967e39076bb6790d8d2264ce6473fd354b2865814e54923532d5",
+    "inputs/src/julia/src/HelbingSocialForce.jl": "b039f05739c987517b8e279c9d55732a67472093a4300cec7e73225a7fc905e9",
+    "inputs/src/julia/test/runtests.jl": "776e7b980a2feba61d107eb4187627dce4bbea1f1f416178c0dbb535c70aedbb",
+    "inputs/src/netlogo/Dockerfile": "15fcbf711288eb973732121760d12220badf7ff383d948b688413db7c9856274",
+    "inputs/src/netlogo/README.md": "a9f5699277b8e88f18b3c0ba1c225792093c23a3143267ebff4dc9741e50a16c",
+    "inputs/src/netlogo/helbing_social_force.nlogox": "be70d403aec3ea2fe3e63a66cf9f65870e24f1ca476d75e3746a36d1419dfd1d",
+    "inputs/src/netlogo/helbing_social_force.nls": "f97a754e0e86dcda0d0afa2fb42ffc746c45d5ba956e9906b4e95669183dd37f",
+    "inputs/src/netlogo/tests/run-headless.sh": "9dc5978498bd3e9f20e8bfefbb4bdf6a2e3e061b42574f65abb4b8ff3ed71817",
+    "inputs/src/netlogo/tests/self_tests.nls": "a84bb6cd681e219dc8f91f026cf5f37b94cf349d5634dff43bcc1ed21382b3f2",
+    "inputs/src/netlogo/tests/smoke-experiments.md": "d342dba4f8bb32c27e895049dad5f120560828d76056b6998ba4956b651b6498",
+    "preparation.json": "2d58c0d6967a6a633f372c8a05fe0e62458a5d960ec9e2432d046c48dea1cc21",
+    "snapshot.json": "7ec7c407ca7fca9a3364b8c3f3615821336f172ed72680da1f7786ea10c28d99"
+  }
+}

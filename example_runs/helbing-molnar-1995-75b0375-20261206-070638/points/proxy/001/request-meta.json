@@ -1,0 +1,11 @@
+{
+ "call": 1,
+ "received": "2026-12-06T08:13:37.145482+00:00",
+ "pi_headers": {
+  "host": "proxy",
+  "accept-encoding": "identity",
+  "content-length": "49319",
+  "content-type": "application/json",
+  "accept": "text/event-stream"
+ }
+}

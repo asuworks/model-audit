@@ -1,0 +1,6 @@
+{#- What the driver sends when a file pi wrote is not accepted. -#}
+/out/{{ file }} was not accepted. Fix only these items and write the whole file again:
+{%- for problem in problems %}
+
+- {{ problem }}
+{%- endfor %}

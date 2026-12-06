@@ -1,0 +1,32 @@
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"role":"assistant","content":""},"logprobs":null,"finish_reason":null}],"prompt_token_ids":null,"prompt_text":null}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"content":"I'll start"},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"content":" by reading all"},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"content":" the documentation files"},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"content":".\n\n"},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"id":"chatcmpl-tool-9e2f4913c45c599e","type":"function","index":0,"function":{"name":"read"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\"path\": \""}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"/bundle/README.md"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\"}"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"id":"chatcmpl-tool-aa782b55d0257d3b","type":"function","index":1,"function":{"name":"read"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":1,"function":{"arguments":"{\"path\": \""}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":1,"function":{"arguments":"/bundle/docs/mods.md"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":1,"function":{"arguments":"\"}"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","object":"chat.completion.chunk","created":1796191759,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{},"logprobs":null,"finish_reason":"tool_calls","stop_reason":null,"token_ids":null}]}
+
+data: {"choices":[],"created":1796191759,"id":"chatcmpl-a8a2766d-f9f0-4d8e-be94-aad736c28d9c","model":"deepseek-v4-1-flash","object":"chat.completion.chunk","system_fingerprint":"vllm-0.28.1rc1.dev944+gced6857af-tp8-ep-5cc91ed8","usage":{"co2_g":0.348607,"completion_tokens":85,"completion_tokens_details":{"reasoning_tokens":0},"energy_wh":1.034441,"prompt_tokens":2601,"total_tokens":2686}}
+
+data: [DONE]
+

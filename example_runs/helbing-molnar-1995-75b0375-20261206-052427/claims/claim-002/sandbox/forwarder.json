@@ -1,0 +1,38 @@
+{
+  "image": "sha256:5aa280c6fc5bee94dbd2bbdf2a58d30f50396eaa110be84b03636945b157ae68",
+  "user": "1000:1000",
+  "network": "none",
+  "read_only_root": true,
+  "cap_drop": [
+    "ALL"
+  ],
+  "security_options": [
+    "no-new-privileges"
+  ],
+  "nano_cpus": 1000000000,
+  "memory": 268435456,
+  "memory_swap": 268435456,
+  "pids_limit": 32,
+  "tmpfs": null,
+  "mounts": [
+    {
+      "Type": "bind",
+      "Source": "/run/user/1000/model-audit-zwukfxh1",
+      "Destination": "/run/proxy",
+      "Mode": "",
+      "RW": false,
+      "Propagation": "rprivate"
+    }
+  ],
+  "entrypoint": [
+    "socat"
+  ],
+  "command": [
+    "TCP-LISTEN:8080,bind=127.0.0.1,fork,reuseaddr",
+    "UNIX-CONNECT:/run/proxy/proxy.sock"
+  ],
+  "open_stdin": false,
+  "environment_names": [
+    "PATH"
+  ]
+}

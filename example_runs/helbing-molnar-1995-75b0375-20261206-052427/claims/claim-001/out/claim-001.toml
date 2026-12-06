@@ -1,0 +1,126 @@
+claim_id = "claim-001"
+summary = '''Julia implements the stated additive specification and uses Agents.jl ContinuousSpace; its target attraction is optional and is zero when target_position is nothing. NetLogo also updates continuous coordinates and adds its force terms, but its total force contains only desired, pedestrian, boundary, and noise terms, with no target attraction. Both stated conditions hold, but the statement as written does not hold across both implementations.'''
+limitations = ['''This was static inspection only: neither implementation nor its self-tests was run, and no trajectories were reproduced.''', '''The release contains test source and reports of earlier test runs, but no saved numerical trajectories that independently corroborate the force calculations.''']
+reviewer_checks = ['''Confirm whether the statement is intended to cover the NetLogo peer; if it is, reconcile the missing target-attraction term with the documentation.''', '''For Julia, check the configured-target path as well as the default path, because the public initializers leave target_position at nothing.''', '''If dynamic evidence is required, run focused single-agent force tests in both implementations rather than relying only on the documented test reports.''']
+
+[[rows]]
+row = "statement"
+finding = "does_not_hold"
+because = '''Julia adds desired relaxation, optional target attraction, other-pedestrian repulsion, borders/walls, and noise in compute_force, then uses that force to update velocity. NetLogo instead defines its total as desired + pedestrian + boundary + noise only, so it has no target-attraction term and the five-term statement does not hold for that implementation.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function compute_force(agent::PedestrianState, states::Vector{PedestrianState}, params::ModelParameters, rng::Random.AbstractRNG, model)
+    total_force = compute_desired_force(agent, params)
+    total_force += compute_target_attraction(agent, params)
+
+    for other in states
+        if other.id == agent.id
+            continue
+        end
+        total_force += compute_interaction_force(agent, other, params)
+    end
+
+    total_force += compute_boundary_force(agent, params)
+
+    walls = compute_bottleneck_walls(model)
+    if walls !== nothing
+        total_force += compute_wall_repulsion(agent, walls[1], params)
+        total_force += compute_wall_repulsion(agent, walls[2], params)
+    end
+
+    total_force += compute_noise_force(rng, params)
+    return total_force
+end'''
+shows = '''Julia accumulates all five documented mechanism types'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function compute_target_attraction(agent::PedestrianState, params::ModelParameters)
+    if params.target_position === nothing
+        return ZERO_VECTOR
+    end
+
+    target_diff = params.target_position - agent.pos
+    dist_to_target = norm(target_diff)
+    if dist_to_target <= EPS
+        return ZERO_VECTOR
+    end
+    return (target_diff / dist_to_target) * (1.0 / (dist_to_target + 1.0))
+end'''
+shows = '''Julia target attraction is optional and points toward the configured target'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    new_vel = clamp_speed(state.vel + force * dt, params.desired_speed)'''
+shows = '''Julia applies the accumulated force to velocity'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)
+  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)
+
+  set next-vx (vx + force-x * dt)
+  set next-vy (vy + force-y * dt)'''
+shows = '''NetLogo velocity uses only four force categories, with no attraction component'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/smoke-experiments.md"
+quote = '''- No optional attraction term.'''
+shows = '''The NetLogo test documentation explicitly records the attraction omission'''
+
+[[rows]]
+row = "condition 1"
+finding = "holds"
+because = '''Julia constructs a nonperiodic two-dimensional ContinuousSpace, while NetLogo advances xcor/ycor by velocity times dt and commits the resulting next-x/next-y with setxy; neither implementation restricts pedestrian motion to discrete cells.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+line = 341
+quote = '''    space = ContinuousSpace((width, height); periodic = false)'''
+shows = '''Julia uses a nonperiodic continuous two-dimensional space'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  set next-x (xcor + next-vx * dt)
+  set next-y (ycor + next-vy * dt)
+  apply-nonpenetration
+end
+
+to commit-next-state
+  set vx next-vx
+  set vy next-vy
+  setxy next-x next-y'''
+shows = '''NetLogo updates continuous agent coordinates from the computed velocities'''
+
+[[rows]]
+row = "condition 2"
+finding = "holds"
+because = '''Julia uses += to accumulate the mechanisms into total_force, and NetLogo uses arithmetic + to form force-x and force-y. NetLogo's absent attraction changes which terms are present, but the terms it does implement are combined additively.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    total_force = compute_desired_force(agent, params)
+    total_force += compute_target_attraction(agent, params)
+
+    for other in states
+        if other.id == agent.id
+            continue
+        end
+        total_force += compute_interaction_force(agent, other, params)
+    end
+
+    total_force += compute_boundary_force(agent, params)'''
+shows = '''Julia adds the desired, attraction, pedestrian, and boundary contributions'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    total_force += compute_noise_force(rng, params)
+    return total_force'''
+shows = '''Julia also adds stochastic noise to the accumulated force'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)
+  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)'''
+shows = '''NetLogo combines every implemented force component additively'''

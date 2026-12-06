@@ -1,0 +1,26 @@
+{
+  "find_claims": "accepted",
+  "claims": {
+    "claim-001": "accepted",
+    "claim-002": "accepted",
+    "claim-004": "accepted"
+  },
+  "points": {
+    "accepted": true,
+    "reason": null,
+    "effort": "medium",
+    "points": 4,
+    "method_questions": 4
+  },
+  "record": {
+    "written": true,
+    "claims": {
+      "claim-001": "apparent_conflict",
+      "claim-002": "apparent_support",
+      "claim-004": "insufficient_evidence"
+    },
+    "repairs": []
+  },
+  "audit_calls": 44,
+  "ended": "2026-12-02T08:14:37.314732+00:00"
+}

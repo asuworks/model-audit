@@ -1,0 +1,128 @@
+claim_id = "claim-001"
+summary = '''The Julia implementation implements the stated additive driving, pedestrian-repulsion, boundary-repulsion, optional target-attraction, and stochastic terms, and both implementations update individual pedestrians from additive forces. The NetLogo implementation has driving, pedestrian, boundary, and noise terms but no target-attraction term, so the statement and the all-four-force-families condition do not hold across both implementations. No saved numerical results were available to test the decomposition dynamically.'''
+limitations = ['''Nothing was run; the findings describe the published source paths, not an executed reproduction.''', '''The release contains no saved force or trajectory outputs with which to verify the numerical contribution of each term.''']
+reviewer_checks = ['''Clarify whether the equation in docs/mods.md is intended to specify only the Julia implementation or both implementations, since the repository also publishes a deliberately partial NetLogo artifact.''', '''Require a NetLogo target-attraction implementation and mechanics test, or explicitly exclude attraction from that artifact's specification.''', '''Run focused checks with a non-null Julia target_position and nonzero noise settings in both implementations to verify the force terms dynamically.''']
+
+[[rows]]
+row = "statement"
+finding = "does_not_hold"
+because = '''Julia accumulates all five named contributions and uses the resulting force to update velocity, supporting the statement there. NetLogo instead forms each force component from only desired, pedestrian, boundary, and noise terms before updating velocity, so its pedestrians have no attractive-force-from-targets contribution.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function compute_force(agent::PedestrianState, states::Vector{PedestrianState}, params::ModelParameters, rng::Random.AbstractRNG, model)
+    total_force = compute_desired_force(agent, params)
+    total_force += compute_target_attraction(agent, params)
+
+    for other in states
+        if other.id == agent.id
+            continue
+        end
+        total_force += compute_interaction_force(agent, other, params)
+    end
+
+    total_force += compute_boundary_force(agent, params)
+
+    walls = compute_bottleneck_walls(model)
+    if walls !== nothing
+        total_force += compute_wall_repulsion(agent, walls[1], params)
+        total_force += compute_wall_repulsion(agent, walls[2], params)
+    end
+
+    total_force += compute_noise_force(rng, params)
+    return total_force
+end'''
+shows = '''Julia's per-pedestrian force contains driving, attraction, pairwise repulsion, boundary repulsion, and noise.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    new_vel = clamp_speed(state.vel + force * dt, params.desired_speed)'''
+shows = '''The summed Julia force enters the velocity update as acceleration.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)
+  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)
+
+  set next-vx (vx + force-x * dt)
+  set next-vy (vy + force-y * dt)'''
+shows = '''NetLogo's acceleration sum has no attraction component.'''
+
+[[rows.citations]]
+path = "README.md"
+quote = '''Limitations: no lane-formation or oscillation validation, no numerical parity claim, random initial overlap remains possible, no hard contact/collision resolution, no optional attraction term, and parameter/scenario defaults may differ from Julia unless explicitly aligned.'''
+shows = '''The repository documentation confirms that the NetLogo limitation is the absence of optional attraction.'''
+
+[[rows]]
+row = "condition 1"
+finding = "holds"
+because = '''Both implementations are microscopic agent models: Julia defines Pedestrian as an Agents.jl agent and NetLogo defines a pedestrian breed. Each computes an individual pedestrian's next state from additive force components rather than evolving only aggregate variables.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''mutable struct Pedestrian <: Agents.AbstractAgent
+    id::Int
+    pos::NTuple{2,Float64}
+    vel::NTuple{2,Float64}
+    desired_velocity::NTuple{2,Float64}
+    radius::Float64
+end'''
+shows = '''Julia represents every pedestrian as an autonomous Agents.jl agent with individual state.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''breed [ pedestrians pedestrian ]
+
+...
+
+  foreach ordered-pedestrians [ focal-pedestrian ->
+    ask focal-pedestrian [ compute-next-state ordered-pedestrians ]
+  ]
+
+...
+
+  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)
+  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)'''
+shows = '''NetLogo computes each bred pedestrian's next state from an additive per-agent force.'''
+
+[[rows]]
+row = "condition 2"
+finding = "does_not_hold"
+because = '''The Julia specification includes all four force families plus Gaussian noise, although target attraction returns zero when no target is configured. NetLogo includes configurable Gaussian noise and the other mechanical forces but omits target attraction from its total force, so this condition holds only for Julia.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function compute_target_attraction(agent::PedestrianState, params::ModelParameters)
+    if params.target_position === nothing
+        return ZERO_VECTOR
+    end
+
+    target_diff = params.target_position - agent.pos
+    dist_to_target = norm(target_diff)
+    if dist_to_target <= EPS
+        return ZERO_VECTOR
+    end
+    return (target_diff / dist_to_target) * (1.0 / (dist_to_target + 1.0))
+end
+
+...
+
+function compute_noise_force(rng::Random.AbstractRNG, params::ModelParameters)
+    return SVector(randn(rng), randn(rng)) * params.noise_strength
+end'''
+shows = '''Julia specifies optional target attraction and Gaussian stochastic force.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  let noise-scale max list noise-sigma 0
+  ifelse noise-scale > 0 [
+    set noise-force-x random-normal 0 noise-scale
+    set noise-force-y random-normal 0 noise-scale
+  ] [
+    set noise-force-x 0
+    set noise-force-y 0
+  ]
+
+  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)
+  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)'''
+shows = '''NetLogo has a stochastic term but its exhaustive total-force assignments contain no target-attraction term.'''

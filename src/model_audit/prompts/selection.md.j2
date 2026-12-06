@@ -1,0 +1,59 @@
+{#- Step 3 of the claim-finding conversation. -#}
+Step 3 of 3: the selection.
+Select only the most important candidates of step 2, judged against the whole documentation and its central purpose; the selected claims will be checked against the code and saved results.
+Do not reward how easy a claim is to check against code, the availability of a convenient quotation, or the presence of a numerical constant.
+Keep importance, claim type and strength of support as separate judgments.
+
+A fundamental claim is an author's substantive assertion that carries an essential part of the documentation's scientific or methodological contribution.
+If it were false, the central explanation, conclusion or claimed capability would need substantial revision.
+For a model description, a defining specification may qualify when it establishes an essential part of the model's explanatory construction.
+The documentation must support that connection; being necessary to operate the software is not enough.
+
+1. Establish the central purpose independently enough to notice errors in the earlier steps; treat the purpose and the candidates as proposals to verify, not as substitutes for the documentation.
+2. Review each candidate's fidelity, scope and claim type before selecting it.
+   A faithfully extracted central assertion stays eligible despite weak support or ambiguity in the documentation.
+   A statement that changes the author's meaning, invents a result or bundles independent conclusions needs a new extraction; do not repair its wording here.
+   Documentation that contradicts itself about a claim, or leaves unclear which implementation it applies to, is an ambiguity of the documentation, not an extraction problem: such a claim stays eligible, because checking it against the code is what settles the contradiction.
+3. Apply all three tests of centrality:
+   the purpose connection (the central question, objective or contribution the assertion directly addresses);
+   the consequence (what substantive part of that contribution would need revision if the assertion were false);
+   the documentary basis (the documentation that establishes this relationship to the contribution).
+   Generic statements that any error could affect the results are not sufficient.
+4. Compare candidates across the whole documentation.
+   Prioritize principal findings, defining capabilities of the model, and specifications essential to its explanatory construction.
+   Do not impose one selection per mechanism, topic or section.
+   Repetition, equation numbering, difficulty of implementation and operational severity do not by themselves establish centrality.
+   Keep numerical effects or thresholds when they define a central result; an isolated slider endpoint does not qualify merely because it is precise.
+5. Select at most {{ max_claims }} claims, ordered from most to least important.
+   The limit is not a target: fewer claims, including none, are valid.
+   Give each selected claim its `claim_id` unchanged, a specific `why_fundamental`, a `contribution_if_false` and its `centrality_citations`.
+   Centrality quotes may differ from a candidate's own, because introductory or concluding passages can show why an assertion matters.
+   Do not rewrite, broaden or narrow the candidate's statement.
+6. Account for every candidate that is not selected in `excluded_claims`, with a reason:
+   `peripheral` for a noncentral detail, `redundant` for a proposition substantially represented by a stronger candidate (name it), `budget` for a fundamental claim deferred by the limit, `needs_reextraction` only for a statement that changes the author's meaning, invents a result or bundles independent conclusions, or `not_an_author_claim` for an aim or background assertion promoted into a contribution.
+   Use `budget` only for an otherwise qualifying claim that lost priority to the selected ones.
+7. If the documentation contains a fundamental proposition that no candidate states, record it in `missed_claims` with its statement, its importance and quotes; these are requests for a new extraction, not further selections.
+   Record problems with the purpose and material uncertainties of scope in `open_questions`.
+
+Every candidate ID must appear exactly once across `selected_claims` and `excluded_claims`.
+If nothing qualifies, explain why in `open_questions`.
+
+Then write `/out/{{ file }}`, for example:
+
+```toml
+open_questions = []
+
+[[selected_claims]]
+claim_id = "claim-001"
+why_fundamental = '''It is the answer the model gives to objective-001, the documentation's central question.'''
+contribution_if_false = '''The recommendation of policy A would have no basis.'''
+
+[[selected_claims.centrality_citations]]
+path = "README.md"
+quote = '''The town should therefore adopt policy A.'''
+
+[[excluded_claims]]
+claim_id = "claim-002"
+reason = "peripheral"
+explanation = '''A setting of the simulation, not part of the contribution.'''
+```

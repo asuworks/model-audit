@@ -1,0 +1,44 @@
+{
+  "@context": "https://codemeta.org/0.1.0/",
+  "@type": "SoftwareSourceCode",
+  "name": "Helbing 1995 Social Force Model Implementation",
+  "description": "A repository containing the HelbingSocialForce Julia package (version 0.1.0) and a native NetLogo 7.0.4 artifact of the Social Force Model for pedestrian dynamics (repository/NetLogo harness version 0.2.0), with mechanics-focused headless tests and committed citation metadata.",
+  "version": "0.2.0",
+  "programmingLanguage": [
+    {
+      "@type": "ProgrammingLanguage",
+      "name": "Julia"
+    },
+    {
+      "@type": "ProgrammingLanguage",
+      "name": "NetLogo"
+    }
+  ],
+  "license": "MIT",
+  "citation": {
+    "@type": "CreativeWork",
+    "name": "CITATION.cff",
+    "url": "CITATION.cff"
+  },
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Dirk Helbing",
+      "role": "Original Author"
+    },
+    {
+      "@type": "Person",
+      "name": "Péter Molnár",
+      "role": "Original Author"
+    }
+  ],
+  "funding": [
+    {
+      "@type": "Organization",
+      "name": "Open Modeling Foundation",
+      "url": "https://www.openmodelingfoundation.org",
+      "identifier": "https://ror.org/01p0n4966"
+    }
+  ],
+  "codeRepository": "https://github.com/comses-education/helbing-molnar-1995"
+}

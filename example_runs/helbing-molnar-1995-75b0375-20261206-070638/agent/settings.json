@@ -1,0 +1,8 @@
+{
+  "defaultProjectTrust": "never",
+  "quietStartup": true,
+  "cacheWarming": "off",
+  "compaction": {
+    "enabled": false
+  }
+}

@@ -1,0 +1,1562 @@
+{
+  "schema_version": "1.0.0",
+  "made_by": "pi 1.6.0 with read, grep, find, ls and write, in a chain of checked steps: claims found by deepseek-v4-1-flash at medium reasoning, each claim checked by kimi-k3-1-pro at medium reasoning, issues for the authors drafted by kimi-k3-1-pro at medium reasoning",
+  "release_title": null,
+  "release_url": "https://github.com/comses-education/helbing-molnar-1995",
+  "release_version": "75b0375",
+  "excluded_from_release": [
+    "omf-artifacts"
+  ],
+  "snapshot_id": "inputs-bbd6d516-2bce-4da2-8ad5-c2e08d93bf35",
+  "document_type": "model_description",
+  "purpose": "The release provides simplified partial replications, in Julia and in native NetLogo 7.0.4, of the Helbing and Molnár (1995) Social Force Model of pedestrian dynamics, aimed at reproducible mechanics (desired-velocity driving, pedestrian repulsion, boundary, and stochastic forces) rather than a verbatim or validated full reproduction; the model is presented as an explanatory tool for collective crowd dynamics rather than a high-precision predictor of individual trajectories.",
+  "objectives": [
+    {
+      "objective_id": "objective-001",
+      "kind": "objective",
+      "statement": "Provide working implementations of the social force model's additive mechanisms — desired-velocity driving force, exponential pedestrian repulsion, finite boundary forces, stochastic noise, and speed clamping — as simplified partial replications rather than verbatim reproductions of the 1995 publication.",
+      "formulation": "explicit"
+    },
+    {
+      "objective_id": "objective-002",
+      "kind": "objective",
+      "statement": "Establish reproducible, mechanics-focused verification evidence for the implementations — deterministic seeded runs plus headless self-tests of force mechanics, exponential surface-distance repulsion, anisotropy, boundary/confinement behavior, and swept bottleneck nonpenetration under a pinned NetLogo 7.0.4 environment.",
+      "formulation": "explicit"
+    },
+    {
+      "objective_id": "objective-003",
+      "kind": "objective",
+      "statement": "Cast the model as an explanatory tool for collective pedestrian dynamics under local perception and automatic force-response assumptions, rather than as a high-precision predictor of individual trajectories.",
+      "formulation": "explicit"
+    }
+  ],
+  "open_questions": [
+    "The documentation repeatedly cites implementation artifacts under `omf-artifacts/implementation/julia/` and `omf-artifacts/implementation/netlogo/` (plan, tasks, module mapping, verification plan), but no such directory exists in this release, so the documented traceability and verification-strategy material is not available for reading.",
+    "The documentation does not say which of the two implementations (Julia or NetLogo) is the reference or canonical one, or whether agreement between them is an intended objective; it only notes that defaults \"may differ from Julia unless explicitly aligned\" and that there is \"no numerical parity claim\".",
+    "The documentation treats lane formation and bottleneck oscillation as outside the current tests (\"Any future lane-formation or oscillation analysis should be treated as separate validation work\") without saying whether reproducing those emergent crowd patterns is an intended eventual objective or what evidence would establish it.",
+    "The documentation does not state whether calibration to empirical pedestrian data, or quantitative predictive accuracy, is any part of the intended objective; it only says the model is \"intended as an **explanatory tool** for collective dynamics rather than a high-precision predictive tool for individual trajectories.\"",
+    "Step-1 check: the documentation supports the three objectives as read, but it never asserts any emergent crowd outcome, so there is no finding about lane formation or bottleneck oscillation to extract; the documentation explicitly restricts itself to mechanics (\"Emergent crowd patterns are not claimed here.\").",
+    "Candidate topics left out under the eight-claim limit: the snapshot-remainder behaviour of the run APIs (\"if the requested step count leaves a remainder, the final snapshot records it\"), the intentionally split versioning (repository/NetLogo harness 0.2.0 versus Julia package 0.1.0), the Makefile/Compose/citation tooling, and the explicit disclaimers of numerical parity between the two implementations and of any performance claim for the all-pairs algorithm.",
+    "The documentation disagrees with itself on attractive forces: the conceptual framework and the equation of motion include an attraction term, while the root README limitation list and the NetLogo README scope section both say there is \"no optional attraction term\". It is therefore unclear which implementation, if any, provides it.",
+    "The documentation says both that the repository holds a Julia implementation and a native NetLogo artifact and, in `docs/mods.md`, that \"This Julia implementation is a simplified partial replication of the 1995 model\"; whether the replication claim is made for the release as a whole or only for the Julia package is left ambiguous.",
+    "The \"swept bottleneck nonpenetration\" evidence is named in the README and the smoke-experiment notes but neither the sweep procedure nor any individual self-test output is reported, so the strength of that evidence cannot be read from the documentation.",
+    "Purpose recheck: the documentation frames the release as two simplified partial replications aimed at reproducible mechanics, with the model offered as an explanatory tool rather than a predictor. No candidate needed a purpose revision; the documentation makes no outcome claim about emergent crowd behaviour, so no finding about lane formation or oscillation exists to select.",
+    "Scope uncertainty: the documentation describes two artifacts (a Julia package at version 0.1.0 and a NetLogo harness at version 0.2.0) and states that defaults \"may differ from Julia unless explicitly aligned\" and that there is no numerical parity claim, so selected claims that say \"the implementation\" are ambiguous about which artifact they are asserted for.",
+    "The verification evidence the selected claims rest on is a recorded run under a pinned containerised NetLogo 7.0.4; the referenced implementation artifacts under `omf-artifacts/` are absent from this release, so neither the verification plan nor the recorded output behind the pass set can be inspected here.",
+    "The documentation contradicts itself on attractive forces (specified in `docs/mods.md`, listed as absent in both implementation READMEs). The contradiction is resolved only by checking the code, which is why the associated candidate was kept eligible but not selected as fundamental."
+  ],
+  "claims": [
+    {
+      "claim_id": "claim-001",
+      "objective_ids": [
+        "objective-001"
+      ],
+      "selection_rank": 1,
+      "why_fundamental": "It is the model's defining construction: the documentation describes the whole repository as an implementation of a model in which pedestrian motion is the sum of driving, repulsive, boundary and stochastic terms, so this additive structure is the thing being replicated in both languages.",
+      "statement": "Each pedestrian's motion is specified as an additive sum of a relaxation of its velocity toward a desired velocity, repulsion from other pedestrians, repulsion from borders, attraction from targets, and stochastic fluctuations.",
+      "claimed_in": [
+        {
+          "id": "claim-001/d1",
+          "path": "docs/mods.md",
+          "lines": [
+            19,
+            19
+          ],
+          "columns": null,
+          "text": "$$\\frac{d \\mathbf{v}_n}{d t} = \\frac{\\mathbf{v}_n^0 \\mathbf{e}_n - \\mathbf{v}_n}{\\tau} + \\sum_p \\mathbf{F}_{np} + \\sum_B \\mathbf{F}_{nB} + \\sum_i \\mathbf{F}_{ni} + \\xi_n$$",
+          "kind": "documentation",
+          "relation": null,
+          "shows": "The additive equation of motion the model is built on.",
+          "long": false,
+          "ambiguous": false
+        },
+        {
+          "id": "claim-001/d2",
+          "path": "docs/mods.md",
+          "lines": [
+            22,
+            25
+          ],
+          "columns": null,
+          "text": "- $\\mathbf{F}_{np}$ is the repulsive force from other pedestrians $p$.\n- $\\mathbf{F}_{nB}$ is the repulsive force from borders $B$.\n- $\\mathbf{F}_{ni}$ is the attractive force from targets $i$.\n- $\\xi_n$ represents stochastic fluctuations in movement.",
+          "kind": "documentation",
+          "relation": null,
+          "shows": "What each force term stands for.",
+          "long": false,
+          "ambiguous": false
+        },
+        {
+          "id": "claim-001/d3",
+          "path": "docs/mods.md",
+          "lines": [
+            11,
+            11
+          ],
+          "columns": null,
+          "text": "*   **Desired Velocity (Driving Force):** Every pedestrian has a desired speed `desired_speed`; the implementation initializes desired velocity from the configured direction and clamps motion to that maximum speed.",
+          "kind": "documentation",
+          "relation": null,
+          "shows": "The driving term is implemented as desired-velocity initialization plus speed clamping.",
+          "long": false,
+          "ambiguous": false
+        }
+      ],
+      "documentation_notes": {
+        "ambiguities": [
+          "The documentation gives the terms of the equation of motion but not the functional form or parameter values of the driving relaxation time or of the noise term."
+        ],
+        "support_limitations": [
+          "The equation defines the mechanism; no analysis or experiment is offered to show that the additive structure produces any particular pedestrian behaviour."
+        ]
+      },
+      "outcome": "assessed",
+      "reason": null,
+      "status": "apparent_conflict",
+      "summary": "Julia implements the stated additive specification and uses Agents.jl ContinuousSpace; its target attraction is optional and is zero when target_position is nothing. NetLogo also updates continuous coordinates and adds its force terms, but its total force contains only desired, pedestrian, boundary, and noise terms, with no target attraction. Both stated conditions hold, but the statement as written does not hold across both implementations.",
+      "rows": [
+        {
+          "row": "statement",
+          "text": "Each pedestrian's motion is specified as an additive sum of a relaxation of its velocity toward a desired velocity, repulsion from other pedestrians, repulsion from borders, attraction from targets, and stochastic fluctuations.",
+          "finding": "does_not_hold",
+          "because": "Julia adds desired relaxation, optional target attraction, other-pedestrian repulsion, borders/walls, and noise in compute_force, then uses that force to update velocity. NetLogo instead defines its total as desired + pedestrian + boundary + noise only, so it has no target-attraction term and the five-term statement does not hold for that implementation.",
+          "citations": [
+            {
+              "id": "claim-001/c1",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                231,
+                252
+              ],
+              "columns": null,
+              "text": "function compute_force(agent::PedestrianState, states::Vector{PedestrianState}, params::ModelParameters, rng::Random.AbstractRNG, model)\n    total_force = compute_desired_force(agent, params)\n    total_force += compute_target_attraction(agent, params)\n\n    for other in states\n        if other.id == agent.id\n            continue\n        end\n        total_force += compute_interaction_force(agent, other, params)\n    end\n\n    total_force += compute_boundary_force(agent, params)\n\n    walls = compute_bottleneck_walls(model)\n    if walls !== nothing\n        total_force += compute_wall_repulsion(agent, walls[1], params)\n        total_force += compute_wall_repulsion(agent, walls[2], params)\n    end\n\n    total_force += compute_noise_force(rng, params)\n    return total_force\nend",
+              "kind": "source_code",
+              "relation": "contradicts",
+              "shows": "Julia accumulates all five documented mechanism types",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-001/c2",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                184,
+                195
+              ],
+              "columns": null,
+              "text": "function compute_target_attraction(agent::PedestrianState, params::ModelParameters)\n    if params.target_position === nothing\n        return ZERO_VECTOR\n    end\n\n    target_diff = params.target_position - agent.pos\n    dist_to_target = norm(target_diff)\n    if dist_to_target <= EPS\n        return ZERO_VECTOR\n    end\n    return (target_diff / dist_to_target) * (1.0 / (dist_to_target + 1.0))\nend",
+              "kind": "source_code",
+              "relation": "contradicts",
+              "shows": "Julia target attraction is optional and points toward the configured target",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-001/c3",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                295,
+                295
+              ],
+              "columns": null,
+              "text": "    new_vel = clamp_speed(state.vel + force * dt, params.desired_speed)",
+              "kind": "source_code",
+              "relation": "contradicts",
+              "shows": "Julia applies the accumulated force to velocity",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-001/c4",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                191,
+                195
+              ],
+              "columns": null,
+              "text": "  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)\n  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)\n\n  set next-vx (vx + force-x * dt)\n  set next-vy (vy + force-y * dt)",
+              "kind": "source_code",
+              "relation": "contradicts",
+              "shows": "NetLogo velocity uses only four force categories, with no attraction component",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-001/c5",
+              "path": "src/netlogo/tests/smoke-experiments.md",
+              "lines": [
+                48,
+                48
+              ],
+              "columns": null,
+              "text": "- No optional attraction term.",
+              "kind": "documentation",
+              "relation": "context",
+              "shows": "The NetLogo test documentation explicitly records the attraction omission",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        },
+        {
+          "row": "condition 1",
+          "text": "pedestrian motion in continuous space",
+          "finding": "holds",
+          "because": "Julia constructs a nonperiodic two-dimensional ContinuousSpace, while NetLogo advances xcor/ycor by velocity times dt and commits the resulting next-x/next-y with setxy; neither implementation restricts pedestrian motion to discrete cells.",
+          "citations": [
+            {
+              "id": "claim-001/c6",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                341,
+                341
+              ],
+              "columns": null,
+              "text": "    space = ContinuousSpace((width, height); periodic = false)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia uses a nonperiodic continuous two-dimensional space",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-001/c7",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                201,
+                209
+              ],
+              "columns": null,
+              "text": "  set next-x (xcor + next-vx * dt)\n  set next-y (ycor + next-vy * dt)\n  apply-nonpenetration\nend\n\nto commit-next-state\n  set vx next-vx\n  set vy next-vy\n  setxy next-x next-y",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo updates continuous agent coordinates from the computed velocities",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        },
+        {
+          "row": "condition 2",
+          "text": "additive force terms",
+          "finding": "holds",
+          "because": "Julia uses += to accumulate the mechanisms into total_force, and NetLogo uses arithmetic + to form force-x and force-y. NetLogo's absent attraction changes which terms are present, but the terms it does implement are combined additively.",
+          "citations": [
+            {
+              "id": "claim-001/c8",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                232,
+                242
+              ],
+              "columns": null,
+              "text": "    total_force = compute_desired_force(agent, params)\n    total_force += compute_target_attraction(agent, params)\n\n    for other in states\n        if other.id == agent.id\n            continue\n        end\n        total_force += compute_interaction_force(agent, other, params)\n    end\n\n    total_force += compute_boundary_force(agent, params)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia adds the desired, attraction, pedestrian, and boundary contributions",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-001/c9",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                250,
+                251
+              ],
+              "columns": null,
+              "text": "    total_force += compute_noise_force(rng, params)\n    return total_force",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia also adds stochastic noise to the accumulated force",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-001/c10",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                191,
+                192
+              ],
+              "columns": null,
+              "text": "  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)\n  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo combines every implemented force component additively",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "This was static inspection only: neither implementation nor its self-tests was run, and no trajectories were reproduced.",
+        "The release contains test source and reports of earlier test runs, but no saved numerical trajectories that independently corroborate the force calculations."
+      ],
+      "reviewer_checks": [
+        "Confirm whether the statement is intended to cover the NetLogo peer; if it is, reconcile the missing target-attraction term with the documentation.",
+        "For Julia, check the configured-target path as well as the default path, because the public initializers leave target_position at nothing.",
+        "If dynamic evidence is required, run focused single-agent force tests in both implementations rather than relying only on the documented test reports."
+      ],
+      "spend": {
+        "calls": 5,
+        "seconds": 525.827,
+        "input_tokens": 85393,
+        "cached_input_tokens": 58368,
+        "output_tokens": 4221
+      },
+      "rejected_citations": 0,
+      "records": "claims/claim-001"
+    },
+    {
+      "claim_id": "claim-008",
+      "objective_ids": [
+        "objective-003"
+      ],
+      "selection_rank": 2,
+      "why_fundamental": "For a model description the abstracting assumptions are what justify the model's advertised role: the documentation derives the \"explanatory tool\" status of the model directly from local perception, automatic force-response and the omission of cognitive, cultural and route-planning factors.",
+      "statement": "Pedestrians are modelled as reacting to their immediate surroundings and responding automatically to forces, with complex cognitive factors, cultural differences in personal space and detailed route-planning omitted.",
+      "claimed_in": [
+        {
+          "id": "claim-008/d1",
+          "path": "docs/mods.md",
+          "lines": [
+            38,
+            40
+          ],
+          "columns": null,
+          "text": "- **Local Perception:** Pedestrians react to their immediate surroundings rather than possessing a global map of the environment.\n- **Automaticity:** Movement is treated as a response to \"forces\" rather than a series of conscious, strategic decisions.\n- **Simplification:** The model omits complex cognitive factors, cultural differences in personal space, and detailed route-planning.",
+          "kind": "documentation",
+          "relation": null,
+          "shows": "The three abstracting assumptions behind the explanatory-tool role.",
+          "long": false,
+          "ambiguous": false
+        },
+        {
+          "id": "claim-008/d2",
+          "path": "docs/mods.md",
+          "lines": [
+            43,
+            43
+          ],
+          "columns": null,
+          "text": "Consequently, the model is intended as an **explanatory tool** for collective dynamics rather than a high-precision predictive tool for individual trajectories.",
+          "kind": "documentation",
+          "relation": null,
+          "shows": "The stated consequence of the assumptions for the model's role.",
+          "long": false,
+          "ambiguous": false
+        }
+      ],
+      "documentation_notes": {
+        "ambiguities": [
+          "The documentation does not say how the omissions are expected to limit the model's explanatory range, only that the result is explanatory rather than predictive."
+        ],
+        "support_limitations": [
+          "The assumptions are asserted; the documentation offers no test or analysis of what their omission costs, and states that the current tests \"do not establish emergent crowd patterns\"."
+        ]
+      },
+      "outcome": "assessed",
+      "reason": null,
+      "status": "apparent_support",
+      "summary": "Both implementations implement pedestrians through mechanical state and automatic force-based updates: desired-velocity relaxation, distance-decaying pedestrian repulsion, boundaries, and noise, with optional direct point attraction in Julia. Neither implementation contains cognitive, cultural-personal-space, or detailed route-planning mechanisms. “Immediate surroundings” denotes reactive, distance-decaying interactions rather than a hard spatial cutoff, because both implementations loop over all pedestrian pairs.",
+      "rows": [
+        {
+          "row": "statement",
+          "text": "Pedestrians are modelled as reacting to their immediate surroundings and responding automatically to forces, with complex cognitive factors, cultural differences in personal space and detailed route-planning omitted.",
+          "finding": "holds",
+          "because": "In Julia, each pedestrian update sums desired-velocity, optional point-target, pedestrian-repulsion, boundary, wall, and noise forces before integration. NetLogo likewise sums desired, pedestrian, boundary, and noise forces and advances velocity with them; both therefore model automatic force responses rather than explicit conscious decisions.",
+          "citations": [
+            {
+              "id": "claim-008/c1",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                231,
+                252
+              ],
+              "columns": null,
+              "text": "function compute_force(agent::PedestrianState, states::Vector{PedestrianState}, params::ModelParameters, rng::Random.AbstractRNG, model)\n    total_force = compute_desired_force(agent, params)\n    total_force += compute_target_attraction(agent, params)\n\n    for other in states\n        if other.id == agent.id\n            continue\n        end\n        total_force += compute_interaction_force(agent, other, params)\n    end\n\n    total_force += compute_boundary_force(agent, params)\n\n    walls = compute_bottleneck_walls(model)\n    if walls !== nothing\n        total_force += compute_wall_repulsion(agent, walls[1], params)\n        total_force += compute_wall_repulsion(agent, walls[2], params)\n    end\n\n    total_force += compute_noise_force(rng, params)\n    return total_force\nend",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia’s automatic additive-force update and all-pairs pedestrian interaction",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-008/c2",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                178,
+                195
+              ],
+              "columns": null,
+              "text": "  let boundary-force boundary-force-vector\n  set boundary-force-x item 0 boundary-force\n  set boundary-force-y item 1 boundary-force\n\n  let noise-scale max list noise-sigma 0\n  ifelse noise-scale > 0 [\n    set noise-force-x random-normal 0 noise-scale\n    set noise-force-y random-normal 0 noise-scale\n  ] [\n    set noise-force-x 0\n    set noise-force-y 0\n  ]\n\n  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)\n  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)\n\n  set next-vx (vx + force-x * dt)\n  set next-vy (vy + force-y * dt)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo’s additive forces and mechanical velocity update",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        },
+        {
+          "row": "condition 1",
+          "text": "modelled pedestrians",
+          "finding": "holds",
+          "because": "Both implementations model pedestrians as reactive agents: Julia computes an angular perception weight and exponentially distance-decaying repulsion from current relative position, while NetLogo does the same with its frontness/perception weight. Their desired-force and all-pairs update code supplies the remaining automatic surroundings-and-force response, although “immediate” does not mean a finite interaction cutoff.",
+          "citations": [
+            {
+              "id": "claim-008/c3",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                149,
+                160
+              ],
+              "columns": null,
+              "text": "function compute_interaction_force(agent::PedestrianState, other::PedestrianState, params::ModelParameters)\n    diff = agent.pos - other.pos\n    dist = norm(diff)\n    if dist <= EPS\n        return ZERO_VECTOR\n    end\n    effective_surface_distance = dist - (agent.radius + other.radius)\n    decay_length = max(params.interaction_range, EPS)\n    weight = perception_weight(agent, other, params)\n    scale = params.repulsion_strength * weight * exp(-effective_surface_distance / decay_length)\n    return scale * (diff / dist)\nend",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia pedestrian repulsion reacts to relative position with angular weighting and exponential distance decay",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-008/c4",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                245,
+                254
+              ],
+              "columns": null,
+              "text": "  let to-other-x (- delta-x)\n  let to-other-y (- delta-y)\n  let frontness (((to-other-x / separation) * dir-x) + ((to-other-y / separation) * dir-y))\n  set frontness max list -1 min list 1 frontness\n  let backweight max list 0 min list 1 pedestrian-anisotropy\n  let perception-weight (backweight + ((1 - backweight) * ((frontness + 1) / 2)))\n  let range-safe max list pedestrian-repulsion-range 0.0001\n  let magnitude pedestrian-repulsion-strength * perception-weight * exp ((([radius] of focal-pedestrian) + [radius] of neighbor-pedestrian - separation) / range-safe)\n\n  report list ((delta-x / separation) * magnitude) ((delta-y / separation) * magnitude)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo’s current-position, anisotropic, distance-decaying pedestrian repulsion",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-008/c5",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                170,
+                176
+              ],
+              "columns": null,
+              "text": "  foreach ordered-pedestrians [ neighbor-pedestrian ->\n    if [pedestrian-id] of neighbor-pedestrian != pedestrian-id [\n      let pair-force pedestrian-repulsion-vector self neighbor-pedestrian\n      set pedestrian-force-x (pedestrian-force-x + item 0 pair-force)\n      set pedestrian-force-y (pedestrian-force-y + item 1 pair-force)\n    ]\n  ]",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo evaluates every other pedestrian rather than applying a local cutoff",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        },
+        {
+          "row": "condition 2",
+          "text": "omission of cognitive, cultural and route-planning factors",
+          "finding": "holds",
+          "because": "The complete pedestrian state declarations in both implementations contain identifiers, kinematics, desired velocity, radius, and—in NetLogo—force and next-step scratch values, but no cognitive, cultural, map, route, or plan representation. Julia’s additional target mechanism is only direct attraction toward one supplied point, and NetLogo assigns fixed desired velocity components at creation; neither constitutes detailed route-planning.",
+          "citations": [
+            {
+              "id": "claim-008/c6",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                59,
+                65
+              ],
+              "columns": null,
+              "text": "mutable struct Pedestrian <: Agents.AbstractAgent\n    id::Int\n    pos::NTuple{2,Float64}\n    vel::NTuple{2,Float64}\n    desired_velocity::NTuple{2,Float64}\n    radius::Float64\nend",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia’s complete pedestrian state is mechanical",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-008/c7",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                31,
+                53
+              ],
+              "columns": null,
+              "text": "pedestrians-own [\n  pedestrian-id\n  vx\n  vy\n  next-vx\n  next-vy\n  desired-vx\n  desired-vy\n  radius\n  direction-label\n  force-x\n  force-y\n  desired-force-x\n  desired-force-y\n  pedestrian-force-x\n  pedestrian-force-y\n  boundary-force-x\n  boundary-force-y\n  noise-force-x\n  noise-force-y\n  next-x\n  next-y\n]",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo’s pedestrian variables contain no cognitive, cultural, map, route, or plan state",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-008/c8",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                184,
+                195
+              ],
+              "columns": null,
+              "text": "function compute_target_attraction(agent::PedestrianState, params::ModelParameters)\n    if params.target_position === nothing\n        return ZERO_VECTOR\n    end\n\n    target_diff = params.target_position - agent.pos\n    dist_to_target = norm(target_diff)\n    if dist_to_target <= EPS\n        return ZERO_VECTOR\n    end\n    return (target_diff / dist_to_target) * (1.0 / (dist_to_target + 1.0))\nend",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia’s optional target behavior is direct point attraction, not route search",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "Nothing was run, so this inspection establishes the mechanisms present in the published code, not their runtime behavior or psychological fidelity.",
+        "The release contains no saved trajectory results bearing on this architectural claim, and it provides no empirical analysis of what the stated omissions cost."
+      ],
+      "reviewer_checks": [
+        "When interpreting “immediate surroundings,” account for the all-pairs interaction loops: locality comes from exponential distance decay and angular weighting, not a neighborhood cutoff.",
+        "Distinguish Julia’s optional direct point attraction and both implementations’ fixed desired velocities from detailed route-planning; neither performs route search or strategic replanning."
+      ],
+      "spend": {
+        "calls": 4,
+        "seconds": 527.976,
+        "input_tokens": 74846,
+        "cached_input_tokens": 21504,
+        "output_tokens": 4717
+      },
+      "rejected_citations": 0,
+      "records": "claims/claim-008"
+    },
+    {
+      "claim_id": "claim-002",
+      "objective_ids": [
+        "objective-001"
+      ],
+      "selection_rank": 3,
+      "why_fundamental": "Exponential surface-distance repulsion with `interaction_range` as decay length is the pedestrian-interaction mechanism the release advertises and the one mechanism for which it documents a specific quantitative check (the exponential surface-distance ratio), so it carries a central part of the replication claim.",
+      "statement": "Pedestrian–pedestrian repulsion decays exponentially with the surface distance between pedestrians, `interaction_range` acts as the decay length, and the interaction is evaluated for all pairs (`O(N^2)`) with no cutoff neighborhood.",
+      "claimed_in": [
+        {
+          "id": "claim-002/d1",
+          "path": "docs/mods.md",
+          "lines": [
+            12,
+            12
+          ],
+          "columns": null,
+          "text": "*   **Repulsive Social Forces:** Pedestrian–pedestrian repulsion decays exponentially with surface distance. `interaction_range` is the decay length, and the implementation evaluates all pairs (`O(N^2)`) rather than using a cutoff neighborhood.",
+          "kind": "documentation",
+          "relation": null,
+          "shows": "Exponential surface-distance repulsion, decay length, and all-pairs evaluation.",
+          "long": false,
+          "ambiguous": false
+        },
+        {
+          "id": "claim-002/d2",
+          "path": "src/julia/README.md",
+          "lines": [
+            49,
+            49
+          ],
+          "columns": null,
+          "text": "Repulsion is exponential in surface distance, with `interaction_range` acting as the decay length. Pedestrian interaction forces are computed all-pairs (O(N²)), not via a cutoff neighborhood.",
+          "kind": "documentation",
+          "relation": null,
+          "shows": "The same specification restated for the Julia package.",
+          "long": false,
+          "ambiguous": false
+        }
+      ],
+      "documentation_notes": {
+        "ambiguities": [
+          "`docs/mods.md` writes the complexity as (`O(N^2)`) and `src/julia/README.md` as (O(N²)); the prefactor and the numeric scale of the repulsion are not documented.",
+          "The documentation states that the all-pairs algorithm \"is not intended as a performance claim\", so the evaluation scheme is not presented as an efficiency result."
+        ],
+        "support_limitations": [
+          "The exponential decay is stated as a specification; the only presented evidence is the listing of a self-test named \"exponential surface-distance ratio\", whose outputs are not reported."
+        ]
+      },
+      "outcome": "assessed",
+      "reason": null,
+      "status": "apparent_support",
+      "summary": "The statement and both conditions hold in each implementation. Julia uses exp(-effective_surface_distance / decay_length), with decay_length taken from interaction_range, and NetLogo uses the algebraically equivalent exponent with pedestrian-repulsion-range; both loop over every other pedestrian for every focal pedestrian without a distance cutoff. No saved numerical force outputs or timing results are included, so the findings come from static code inspection rather than reproduced runs.",
+      "rows": [
+        {
+          "row": "statement",
+          "text": "Pedestrian–pedestrian repulsion decays exponentially with the surface distance between pedestrians, `interaction_range` acts as the decay length, and the interaction is evaluated for all pairs (`O(N^2)`) with no cutoff neighborhood.",
+          "finding": "holds",
+          "because": "Julia evaluates repulsion with interaction_range as the exponential decay length and visits every other state for each agent; NetLogo uses the equivalent surface-distance exponent with pedestrian-repulsion-range and the same full-list evaluation. Neither implementation applies a cutoff, giving O(N^2) directed pair evaluations per step.",
+          "citations": [
+            {
+              "id": "claim-002/c1",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                155,
+                158
+              ],
+              "columns": null,
+              "text": "    effective_surface_distance = dist - (agent.radius + other.radius)\n    decay_length = max(params.interaction_range, EPS)\n    weight = perception_weight(agent, other, params)\n    scale = params.repulsion_strength * weight * exp(-effective_surface_distance / decay_length)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia exponential surface-distance repulsion and interaction_range decay length",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-002/c2",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                235,
+                240
+              ],
+              "columns": null,
+              "text": "    for other in states\n        if other.id == agent.id\n            continue\n        end\n        total_force += compute_interaction_force(agent, other, params)\n    end",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia evaluates all other states for every focal agent",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-002/c3",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                310,
+                310
+              ],
+              "columns": null,
+              "text": "        forces = [compute_force(states[i], states, params, rng, model) for i in eachindex(states)]",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia evaluates all other states for every focal agent",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-002/c4",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                251,
+                252
+              ],
+              "columns": null,
+              "text": "  let range-safe max list pedestrian-repulsion-range 0.0001\n  let magnitude pedestrian-repulsion-strength * perception-weight * exp ((([radius] of focal-pedestrian) + [radius] of neighbor-pedestrian - separation) / range-safe)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo exponential surface-distance repulsion and range parameter",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-002/c5",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                153,
+                155
+              ],
+              "columns": null,
+              "text": "  foreach ordered-pedestrians [ focal-pedestrian ->\n    ask focal-pedestrian [ compute-next-state ordered-pedestrians ]\n  ]",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo iterates the full pedestrian list for every focal pedestrian",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-002/c6",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                170,
+                172
+              ],
+              "columns": null,
+              "text": "  foreach ordered-pedestrians [ neighbor-pedestrian ->\n    if [pedestrian-id] of neighbor-pedestrian != pedestrian-id [\n      let pair-force pedestrian-repulsion-vector self neighbor-pedestrian",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo iterates the full pedestrian list for every focal pedestrian",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        },
+        {
+          "row": "condition 1",
+          "text": "exponential decay with surface distance",
+          "finding": "holds",
+          "because": "For noncoincident pairs, Julia subtracts both radii from center separation and uses exp(-surface_distance / max(interaction_range, EPS)); NetLogo's exponent (r_focal + r_neighbor - separation) / range-safe is algebraically the same form. Each implementation also has a test asserting the corresponding exponential ratio, although no test output is saved.",
+          "citations": [
+            {
+              "id": "claim-002/c7",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                155,
+                158
+              ],
+              "columns": null,
+              "text": "    effective_surface_distance = dist - (agent.radius + other.radius)\n    decay_length = max(params.interaction_range, EPS)\n    weight = perception_weight(agent, other, params)\n    scale = params.repulsion_strength * weight * exp(-effective_surface_distance / decay_length)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia implements exponential decay in center distance minus the two radii",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-002/c8",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                251,
+                252
+              ],
+              "columns": null,
+              "text": "  let range-safe max list pedestrian-repulsion-range 0.0001\n  let magnitude pedestrian-repulsion-strength * perception-weight * exp ((([radius] of focal-pedestrian) + [radius] of neighbor-pedestrian - separation) / range-safe)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo implements the equivalent negative surface-distance exponential",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-002/c9",
+              "path": "src/julia/test/runtests.jl",
+              "lines": [
+                162,
+                162
+              ],
+              "columns": null,
+              "text": "    @test norm(f_far) / norm(f_near) ≈ exp(-(surface_far - surface_near) / params.interaction_range) atol = 1e-12",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia test encodes the exponential ratio using interaction_range",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-002/c10",
+              "path": "src/netlogo/tests/self_tests.nls",
+              "lines": [
+                141,
+                141
+              ],
+              "columns": null,
+              "text": "  assert-close (mag-1 / mag-2) exp 1 0.000001 \"Exponential surface-distance ratio mismatch\"",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo self-test encodes an exponential surface-distance ratio check",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        },
+        {
+          "row": "condition 2",
+          "text": "all-pairs evaluation without a cutoff neighborhood",
+          "finding": "holds",
+          "because": "Julia calls compute_force for every state and its inner loop computes interaction force for every state with a different id; NetLogo likewise computes next state for every focal pedestrian while iterating every other entry in ordered-pedestrians. The only exclusions are self-pairs, not distance-selected neighbors, so there is no cutoff neighborhood and the per-step work is O(N^2).",
+          "citations": [
+            {
+              "id": "claim-002/c11",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                235,
+                240
+              ],
+              "columns": null,
+              "text": "    for other in states\n        if other.id == agent.id\n            continue\n        end\n        total_force += compute_interaction_force(agent, other, params)\n    end",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia has N-1 pair visits inside an N-agent force evaluation",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-002/c12",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                310,
+                310
+              ],
+              "columns": null,
+              "text": "        forces = [compute_force(states[i], states, params, rng, model) for i in eachindex(states)]",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia has N-1 pair visits inside an N-agent force evaluation",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-002/c13",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                153,
+                155
+              ],
+              "columns": null,
+              "text": "  foreach ordered-pedestrians [ focal-pedestrian ->\n    ask focal-pedestrian [ compute-next-state ordered-pedestrians ]\n  ]",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo has a full-list pair loop inside a full-list focal-agent loop",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-002/c14",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                170,
+                176
+              ],
+              "columns": null,
+              "text": "  foreach ordered-pedestrians [ neighbor-pedestrian ->\n    if [pedestrian-id] of neighbor-pedestrian != pedestrian-id [\n      let pair-force pedestrian-repulsion-vector self neighbor-pedestrian\n      set pedestrian-force-x (pedestrian-force-x + item 0 pair-force)\n      set pedestrian-force-y (pedestrian-force-y + item 1 pair-force)\n    ]\n  ]",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo has a full-list pair loop inside a full-list focal-agent loop",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "Nothing was executed, so the Julia tests and NetLogo self-tests were not independently reproduced and no saved numerical force outputs were available to inspect.",
+        "The O(N^2) characterization is inferred from the nested per-agent/full-agent-list loops; there are no saved runtime measurements establishing empirical scaling."
+      ],
+      "reviewer_checks": [
+        "Confirm that any external test logs correspond to the bundled Julia and NetLogo source versions.",
+        "If runtime complexity matters, benchmark growing pedestrian counts; the release supplies code structure, not performance measurements."
+      ],
+      "spend": {
+        "calls": 5,
+        "seconds": 494.598,
+        "input_tokens": 110117,
+        "cached_input_tokens": 59904,
+        "output_tokens": 3970
+      },
+      "rejected_citations": 0,
+      "records": "claims/claim-002"
+    },
+    {
+      "claim_id": "claim-005",
+      "objective_ids": [
+        "objective-002"
+      ],
+      "selection_rank": 4,
+      "why_fundamental": "The release's stated methodological contribution is reproducible mechanics-focused verification under a pinned environment, and this pass set is the concrete evidence the documentation offers for that contribution; it is what the repository's \"validation\" section reports.",
+      "statement": "In the recorded headless run under NetLogo 7.0.4, the native `.nlogox` loads and compiles, `setup-defaults` followed by `setup` succeeds, `run-self-tests` passes and leaves `self-tests-passed? = true`, and a single BehaviorSpace `go` step succeeds.",
+      "claimed_in": [
+        {
+          "id": "claim-005/d1",
+          "path": "src/netlogo/tests/smoke-experiments.md",
+          "lines": [
+            11,
+            14
+          ],
+          "columns": null,
+          "text": "- Native `.nlogox` loads and compiles under NetLogo 7.0.4.\n- `setup-defaults` followed by `setup` succeeds.\n- `run-self-tests` passes and leaves `self-tests-passed? = true`.\n- One BehaviorSpace `go` step succeeds with the sentinel metric included.",
+          "kind": "documentation",
+          "relation": null,
+          "shows": "The recorded pass set for the NetLogo artifact.",
+          "long": false,
+          "ambiguous": false
+        },
+        {
+          "id": "claim-005/d2",
+          "path": "src/netlogo/tests/smoke-experiments.md",
+          "lines": [
+            8,
+            8
+          ],
+          "columns": null,
+          "text": "The current mechanics-focused evidence was recorded with `make netlogo-test` on 2026-08-16.",
+          "kind": "documentation",
+          "relation": null,
+          "shows": "When and how the evidence was recorded.",
+          "long": false,
+          "ambiguous": false
+        }
+      ],
+      "documentation_notes": {
+        "ambiguities": [
+          "The documentation reports the pass set as a whole and does not give per-test results, timings or the exact command output."
+        ],
+        "support_limitations": [
+          "The evidence is a recorded run under a pinned environment, not a validation of the model's behaviour: the documentation says \"it is not a validated full replication or a Julia-parity claim.\"",
+          "The desired-force detail (starting from zero velocity before matching desired velocity) is reported as part of the same list but is not quantified."
+        ]
+      },
+      "outcome": "assessed",
+      "reason": null,
+      "status": "apparent_conflict",
+      "summary": "The NetLogo 7.0.4 pin is supported by both the build file and the native model metadata. The statement's exact headless sequence is contradicted by the BehaviorSpace definition: it calls `set-default-parameters` and `setup`, not `setup-defaults` followed by `setup`. The self-tests and one-step `go` are configured, but the harness deletes its temporary outputs and no saved run log or table is supplied, so the reported pass outcomes and the 2026-08-16 recording remain unverified.",
+      "rows": [
+        {
+          "row": "statement",
+          "text": "In the recorded headless run under NetLogo 7.0.4, the native `.nlogox` loads and compiles, `setup-defaults` followed by `setup` succeeds, `run-self-tests` passes and leaves `self-tests-passed? = true`, and a single BehaviorSpace `go` step succeeds.",
+          "finding": "does_not_hold",
+          "because": "The checked BehaviorSpace experiment uses `set-default-parameters` then `setup`, runs the self-tests, and repeats those two setup commands; it never invokes `setup-defaults`, which the model identifies as GUI initialization. Its one-step `go` and sentinel metric are configured and the self-test procedure sets the sentinel true after its assertions, but no preserved output establishes that the recorded run actually loaded, compiled, or passed.",
+          "citations": [
+            {
+              "id": "claim-005/c1",
+              "path": "src/netlogo/helbing_social_force.nlogox",
+              "lines": [
+                89,
+                101
+              ],
+              "columns": null,
+              "text": "    <experiment name=\"helbing-social-force-self-tests\" repetitions=\"1\" sequentialRunOrder=\"true\" runMetricsEveryStep=\"true\" timeLimit=\"1\">\n      <setup>set-default-parameters\nsetup\nset self-tests-passed? false\nrun-self-tests\nset-default-parameters\nsetup</setup>\n      <go>go</go>\n      <metrics>\n        <metric>ticks</metric>\n        <metric>count pedestrians</metric>\n        <metric>self-tests-passed?</metric>\n      </metrics>",
+              "kind": "source_code",
+              "relation": "contradicts",
+              "shows": "actual one-step BehaviorSpace command sequence and metrics",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-005/c2",
+              "path": "src/netlogo/helbing_social_force.nlogox",
+              "lines": [
+                17,
+                17
+              ],
+              "columns": null,
+              "text": "Use `setup-defaults` for the convenient GUI initialization. For external callers or BehaviorSpace, set parameters first, then call `setup`, then `go`.",
+              "kind": "source_code",
+              "relation": "contradicts",
+              "shows": "the model distinguishes GUI setup-defaults from BehaviorSpace setup",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-005/c3",
+              "path": "src/netlogo/tests/self_tests.nls",
+              "lines": [
+                3,
+                22
+              ],
+              "columns": null,
+              "text": "to run-self-tests\n  set self-tests-passed? false\n  test-setup-count-bounds\n  test-desired-force\n  test-limited-velocity\n  test-surface-distance-ratio\n  test-repulsion-direction-decay\n  test-anisotropy\n  test-boundary-interior-monotonic-symmetry\n  test-boundary-post-confinement-velocity\n  test-deterministic-setup-fingerprint\n  test-one-tick-execution\n  test-two-phase-snapshot-regression\n  test-bottleneck-left-right\n  test-bottleneck-diagonal-tunneling\n  test-bottleneck-centerline-vertical-entry\n  test-bottleneck-high-speed\n  test-invalid-gap\n  set self-tests-passed? true\nend",
+              "kind": "source_code",
+              "relation": "contradicts",
+              "shows": "configured mechanics assertions and sentinel assignment, not a saved result",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-005/c4",
+              "path": "src/netlogo/tests/run-headless.sh",
+              "lines": [
+                8,
+                12
+              ],
+              "columns": null,
+              "text": "tmpdir=\"$(mktemp -d)\"\ncleanup() {\n  rm -rf \"$tmpdir\"\n}\ntrap cleanup EXIT",
+              "kind": "other",
+              "relation": "contradicts",
+              "shows": "run outputs in the temporary directory are removed on exit",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        },
+        {
+          "row": "condition 1",
+          "text": "pinned NetLogo 7.0.4",
+          "finding": "holds",
+          "because": "The NetLogo image defaults to version 7.0.4 and verifies a fixed SHA-256 for that download, while the native model metadata also declares NetLogo 7.0.4; the `make netlogo-test` path supplies no version override.",
+          "citations": [
+            {
+              "id": "claim-005/c5",
+              "path": "src/netlogo/Dockerfile",
+              "lines": [
+                3,
+                5
+              ],
+              "columns": null,
+              "text": "ARG NETLOGO_VERSION=7.0.4\nARG NETLOGO_SHA256=75636b8469ea4995ec051cfbc91e525f171be84b8f959b86bc080fbff702dfbc\nARG NETLOGO_URL=https://github.com/NetLogo/NetLogo/releases/download/v${NETLOGO_VERSION}/NetLogo-${NETLOGO_VERSION}-64.tgz",
+              "kind": "environment",
+              "relation": "supports",
+              "shows": "default NetLogo version and fixed archive checksum",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-005/c6",
+              "path": "src/netlogo/helbing_social_force.nlogox",
+              "lines": [
+                2,
+                2
+              ],
+              "columns": null,
+              "text": "<model version=\"NetLogo 7.0.4\" snapToGrid=\"true\">",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "native model format version",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-005/c7",
+              "path": "Makefile",
+              "lines": [
+                37,
+                38
+              ],
+              "columns": null,
+              "text": "netlogo-test:\n\tdocker compose run --build --rm --no-deps netlogo",
+              "kind": "other",
+              "relation": "supports",
+              "shows": "test target supplies no NetLogo version override",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        },
+        {
+          "row": "condition 2",
+          "text": "mechanics-focused headless run recorded on 2026-08-16",
+          "finding": "cannot_tell",
+          "because": "The source defines a headless mechanics-focused harness and the documentation reports recording it on 2026-08-16, but that date and the occurrence of the run have no saved-result corroboration. The temporary table and log are deleted on exit, so the files cannot independently establish the historical recording date.",
+          "citations": [
+            {
+              "id": "claim-005/c8",
+              "path": "src/netlogo/tests/smoke-experiments.md",
+              "lines": [
+                8,
+                8
+              ],
+              "columns": null,
+              "text": "The current mechanics-focused evidence was recorded with `make netlogo-test` on 2026-08-16.",
+              "kind": "documentation",
+              "relation": "context",
+              "shows": "documentation's unsupported-by-artifacts recording date",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-005/c9",
+              "path": "src/netlogo/tests/run-headless.sh",
+              "lines": [
+                32,
+                37
+              ],
+              "columns": null,
+              "text": "if ! \"$NETLOGO_CONSOLE\" --headless \\\n  --model \"$MODEL_FILE\" \\\n  --experiment \"helbing-social-force-self-tests\" \\\n  --table \"$table_file\" \\\n  --threads 1 \\\n  >\"$log_file\" 2>&1; then",
+              "kind": "other",
+              "relation": "context",
+              "shows": "headless invocation of the self-test experiment",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-005/c10",
+              "path": "src/netlogo/tests/run-headless.sh",
+              "lines": [
+                14,
+                15
+              ],
+              "columns": null,
+              "text": "table_file=\"$tmpdir/table.csv\"\nlog_file=\"$tmpdir/netlogo.log\"",
+              "kind": "other",
+              "relation": "context",
+              "shows": "the only table and log paths are temporary files",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "Nothing was executed, so native loading/compilation, setup, the self-tests, and the BehaviorSpace step were not reproduced.",
+        "The release contains no preserved NetLogo log, BehaviorSpace table, JSON success line, or timestamped run artifact; the harness writes these only to a temporary directory and removes that directory on exit.",
+        "Static source inspection can establish the configured commands and checks, but not that the historical run completed without a NetLogo error."
+      ],
+      "reviewer_checks": [
+        "Re-run `make netlogo-test` with the pinned NetLogo 7.0.4 image and preserve the console JSON, NetLogo log, and BehaviorSpace CSV together with a trustworthy timestamp.",
+        "Reconcile the documentation with the experiment: either exercise `setup-defaults` followed by `setup` explicitly or describe the actual `set-default-parameters`/`setup` sequence.",
+        "In the preserved output, verify successful model compilation, a final `self-tests-passed?` value of true, positive final ticks after the one-step experiment, and restoration of the default pedestrian count of 40."
+      ],
+      "spend": {
+        "calls": 5,
+        "seconds": 657.162,
+        "input_tokens": 68614,
+        "cached_input_tokens": 36864,
+        "output_tokens": 5515
+      },
+      "rejected_citations": 0,
+      "records": "claims/claim-005"
+    },
+    {
+      "claim_id": "claim-006",
+      "objective_ids": [
+        "objective-002"
+      ],
+      "selection_rank": 5,
+      "why_fundamental": "The bottleneck scenario with doorway/wall nonpenetration is the only scenario-level behaviour the documentation names in its lists of implemented features and verified items (\"swept bottleneck nonpenetration\"), so it carries the release's demonstration that confinement holds in a crowd-relevant geometry.",
+      "statement": "The bottleneck scenario uses continuous wall segments with nonpenetration at the doorway and walls.",
+      "claimed_in": [
+        {
+          "id": "claim-006/d1",
+          "path": "docs/mods.md",
+          "lines": [
+            34,
+            34
+          ],
+          "columns": null,
+          "text": "*   **Bottleneck geometry:** The bottleneck scenario uses continuous wall segments and nonpenetration at the doorway/walls.",
+          "kind": "documentation",
+          "relation": null,
+          "shows": "The bottleneck geometry specification.",
+          "long": false,
+          "ambiguous": false
+        }
+      ],
+      "documentation_notes": {
+        "ambiguities": [
+          "The documentation does not describe the doorway width parameter bounds or what \"swept bottleneck nonpenetration\" sweeps over."
+        ],
+        "support_limitations": [
+          "Support is a listing of self-test names (left/right passage, blocked diagonal tunneling, centreline vertical entry, high-speed passage) and the README's phrase \"swept bottleneck nonpenetration\"; no individual outcomes, sweep ranges or failure cases are reported."
+        ]
+      },
+      "outcome": "assessed",
+      "reason": null,
+      "status": "apparent_support",
+      "summary": "The statement and both conditions hold in the source for both implementations. Julia and NetLogo each represent the bottleneck as two continuous vertical wall segments around a doorway and apply crossing-aware confinement that permits doorway passage while blocking wall penetration; no numerical results are involved. Execution and independently retained per-test outcomes remain unverified.",
+      "rows": [
+        {
+          "row": "statement",
+          "text": "The bottleneck scenario uses continuous wall segments with nonpenetration at the doorway and walls.",
+          "finding": "holds",
+          "because": "Julia constructs lower and upper wall segments and calls bottleneck confinement during integration: a crossing is allowed when its interpolated height is inside the radius-adjusted doorway, otherwise it is stopped at wall_x ± radius. NetLogo likewise constructs two wall segments and calls apply-nonpenetration for each proposed move, allowing a crossing strictly inside the gap and otherwise returning the pedestrian to the appropriate side.",
+          "citations": [
+            {
+              "id": "claim-006/c1",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                226,
+                228
+              ],
+              "columns": null,
+              "text": "    lower_segment = (x = wall_x, y_min = 0.0, y_max = center_y - gap_half)\n    upper_segment = (x = wall_x, y_min = center_y + gap_half, y_max = height)\n    return (lower_segment, upper_segment)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "continuous Julia wall segments below and above the doorway",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-006/c2",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                271,
+                282
+              ],
+              "columns": null,
+              "text": "    crossing_x = (old_pos[1] - wall_x) * (proposed_pos[1] - wall_x) <= 0.0\n    if crossing_x && abs(proposed_pos[1] - old_pos[1]) > EPS\n        t = (wall_x - old_pos[1]) / (proposed_pos[1] - old_pos[1])\n        y_at_wall = old_pos[2] + clamp(t, 0.0, 1.0) * (proposed_pos[2] - old_pos[2])\n        if door_lower <= y_at_wall <= door_upper\n            return proposed_pos\n        end\n        if old_pos[1] < wall_x\n            return SVector(min(proposed_pos[1], wall_x - radius), proposed_pos[2])\n        elseif old_pos[1] > wall_x\n            return SVector(max(proposed_pos[1], wall_x + radius), proposed_pos[2])\n        end",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia doorway crossing and wall-blocking rule",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-006/c3",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                281,
+                284
+              ],
+              "columns": null,
+              "text": "    let lower-wall segment-force bottleneck-wall-x 0 bottleneck-wall-x gap-bottom boundary-strength boundary-range\n    let upper-wall segment-force bottleneck-wall-x gap-top bottleneck-wall-x corridor-height boundary-strength boundary-range\n    set fx fx + (item 0 lower-wall) + (item 0 upper-wall)\n    set fy fy + (item 1 lower-wall) + (item 1 upper-wall)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo forces from the two continuous bottleneck wall segments",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-006/c4",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                201,
+                203
+              ],
+              "columns": null,
+              "text": "  set next-x (xcor + next-vx * dt)\n  set next-y (ycor + next-vy * dt)\n  apply-nonpenetration",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo applies doorway-versus-wall confinement to every proposed move",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-006/c5",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                357,
+                369
+              ],
+              "columns": null,
+              "text": "    if crossed-wall? or (on-wall? and (proposed-y < gap-bottom or proposed-y > gap-top)) [\n      ifelse y-at-wall > gap-bottom and y-at-wall < gap-top [\n        set next-x clamp-number proposed-x safe-x-min safe-x-max\n        set next-y clamp-number proposed-y safe-y-min safe-y-max\n      ] [\n        ifelse original-x <= wall-x [\n          set next-x (wall-x - radius)\n        ] [\n          set next-x (wall-x + radius)\n        ]\n        set next-y clamp-number y-at-wall safe-y-min safe-y-max\n      ]\n    ]",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo applies doorway-versus-wall confinement to every proposed move",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        },
+        {
+          "row": "condition 1",
+          "text": "bottleneck scenario",
+          "finding": "holds",
+          "because": "A bottleneck scenario is explicitly implemented in both languages. Julia initializes scenario = :bottleneck with wall_x and door_width properties, while NetLogo accepts scenario = \"bottleneck\" and initializes opposing pedestrian groups on the two sides of bottleneck-wall-x.",
+          "citations": [
+            {
+              "id": "claim-006/c6",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                365,
+                369
+              ],
+              "columns": null,
+              "text": "        scenario = :bottleneck,\n        extra = [\n            :wall_x => wall_x,\n            :door_width => door_width,\n        ],",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia bottleneck scenario and geometry properties",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-006/c7",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                119,
+                124
+              ],
+              "columns": null,
+              "text": "  if scenario = \"bottleneck\" [\n    let east-x-max max list x-min (bottleneck-wall-x - pedestrian-radius)\n    let west-x-min min list (corridor-width - pedestrian-radius) (bottleneck-wall-x + pedestrian-radius)\n    create-pedestrian-group east-count \"eastbound\" blue desired-speed 0 x-min east-x-max y-min y-max 90\n    create-pedestrian-group west-count \"westbound\" red (- desired-speed) 0 west-x-min (corridor-width - pedestrian-radius) y-min y-max 270\n  ]",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo bottleneck setup on both sides of the wall",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        },
+        {
+          "row": "condition 2",
+          "text": "doorway and wall geometry",
+          "finding": "holds",
+          "because": "Both implementations define the doorway as a central gap between lower and upper vertical segments. Julia derives the two segments from door_width and height; NetLogo passes gap-bottom and gap-top as the respective endpoints of the lower and upper segments.",
+          "citations": [
+            {
+              "id": "claim-006/c8",
+              "path": "src/julia/src/HelbingSocialForce.jl",
+              "lines": [
+                224,
+                228
+              ],
+              "columns": null,
+              "text": "    gap_half = door_width / 2.0\n    center_y = height / 2.0\n    lower_segment = (x = wall_x, y_min = 0.0, y_max = center_y - gap_half)\n    upper_segment = (x = wall_x, y_min = center_y + gap_half, y_max = height)\n    return (lower_segment, upper_segment)",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "Julia doorway and wall geometry",
+              "long": false,
+              "ambiguous": false
+            },
+            {
+              "id": "claim-006/c9",
+              "path": "src/netlogo/helbing_social_force.nls",
+              "lines": [
+                278,
+                282
+              ],
+              "columns": null,
+              "text": "    let gap-bounds bottleneck-gap-bounds\n    let gap-bottom item 0 gap-bounds\n    let gap-top item 1 gap-bounds\n    let lower-wall segment-force bottleneck-wall-x 0 bottleneck-wall-x gap-bottom boundary-strength boundary-range\n    let upper-wall segment-force bottleneck-wall-x gap-top bottleneck-wall-x corridor-height boundary-strength boundary-range",
+              "kind": "source_code",
+              "relation": "supports",
+              "shows": "NetLogo doorway endpoints and adjoining wall segments",
+              "long": false,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "Nothing was run, so the source implementations and their assertions were not dynamically verified.",
+        "The release contains no retained raw BehaviorSpace table/log or Julia test output; the documented pass summary cannot independently confirm individual bottleneck outcomes.",
+        "Static inspection does not establish nonpenetration for every possible state or parameter combination beyond the implemented branches and source test cases."
+      ],
+      "reviewer_checks": [
+        "Run the Julia Q3 bottleneck test and the pinned NetLogo 7.0.4 self-tests from the current source, retaining their raw outputs.",
+        "Confirm doorway passage and blocked wall crossing in both implementations, including diagonal and high-speed moves.",
+        "Probe additional radii, doorway widths, and approaches near the doorway endpoints for confinement edge cases."
+      ],
+      "spend": {
+        "calls": 4,
+        "seconds": 731.184,
+        "input_tokens": 88357,
+        "cached_input_tokens": 61440,
+        "output_tokens": 6142
+      },
+      "rejected_citations": 0,
+      "records": "claims/claim-006"
+    }
+  ],
+  "unchecked_claims": [
+    {
+      "claim_id": "claim-003",
+      "statement": "Boundary handling combines a finite repulsive force from the outer borders with a radius-aware hard confinement applied in the discrete move step, so that out-of-domain motion is prevented.",
+      "reason": "peripheral",
+      "explanation": "The border-repulsion element is already contained in the additive structure of claim-001, and the distinctive part — radius-aware hard confinement in the discrete move step — is documented as a numerical safeguard \"to keep agents inside the domain\" rather than as part of the explanatory construction, so its falsity would not revise the central contribution."
+    },
+    {
+      "claim_id": "claim-004",
+      "statement": "Seeded runs of the Julia implementation are reproducible.",
+      "reason": "budget",
+      "explanation": "Seeded reproducibility of the Julia runs is a genuine documented methodological property that would need revision if false, but it is asserted once, without any reported seed or replication evidence, and it ranks below the specification, scope and verification claims that carry the release's stated contribution."
+    },
+    {
+      "claim_id": "claim-007",
+      "statement": "The conceptual and mathematical formulation includes optional attractions toward specific targets or social groups, which can pull pedestrians away from their primary path.",
+      "reason": "peripheral",
+      "explanation": "The attraction term is optional in the formulation and is explicitly listed as absent from the implementations in both limitation lists, so the documented contribution does not depend on it; the documentation's self-contradiction is recorded in open_questions."
+    }
+  ],
+  "missed_claims": [
+    "In the recorded NetLogo 7.0.4 headless run, the desired-force check passes, with the test starting from zero velocity before the agent's velocity matches its desired velocity."
+  ],
+  "not_read": [
+    ".github/prompts/refactor-julia.md",
+    ".gitignore",
+    "AGENTS.md",
+    "CITATION.cff",
+    "LICENSE",
+    "citation.bib",
+    "codemeta.json",
+    "src/julia/Dockerfile",
+    "src/julia/Manifest.toml",
+    "src/julia/Project.toml"
+  ],
+  "files": [
+    {
+      "path": ".github/prompts/refactor-julia.md",
+      "kind": "documentation"
+    },
+    {
+      "path": ".gitignore",
+      "kind": "other"
+    },
+    {
+      "path": "AGENTS.md",
+      "kind": "documentation"
+    },
+    {
+      "path": "CITATION.cff",
+      "kind": "metadata"
+    },
+    {
+      "path": "LICENSE",
+      "kind": "metadata"
+    },
+    {
+      "path": "Makefile",
+      "kind": "other"
+    },
+    {
+      "path": "README.md",
+      "kind": "documentation"
+    },
+    {
+      "path": "citation.bib",
+      "kind": "other"
+    },
+    {
+      "path": "codemeta.json",
+      "kind": "metadata"
+    },
+    {
+      "path": "docker-compose.yml",
+      "kind": "environment"
+    },
+    {
+      "path": "docs/mods.md",
+      "kind": "documentation"
+    },
+    {
+      "path": "src/julia/Dockerfile",
+      "kind": "environment"
+    },
+    {
+      "path": "src/julia/Manifest.toml",
+      "kind": "other"
+    },
+    {
+      "path": "src/julia/Project.toml",
+      "kind": "other"
+    },
+    {
+      "path": "src/julia/README.md",
+      "kind": "documentation"
+    },
+    {
+      "path": "src/julia/scripts/run_simulation.jl",
+      "kind": "source_code"
+    },
+    {
+      "path": "src/julia/src/HelbingSocialForce.jl",
+      "kind": "source_code"
+    },
+    {
+      "path": "src/julia/test/runtests.jl",
+      "kind": "source_code"
+    },
+    {
+      "path": "src/netlogo/Dockerfile",
+      "kind": "environment"
+    },
+    {
+      "path": "src/netlogo/README.md",
+      "kind": "documentation"
+    },
+    {
+      "path": "src/netlogo/helbing_social_force.nlogox",
+      "kind": "source_code"
+    },
+    {
+      "path": "src/netlogo/helbing_social_force.nls",
+      "kind": "source_code"
+    },
+    {
+      "path": "src/netlogo/tests/run-headless.sh",
+      "kind": "other"
+    },
+    {
+      "path": "src/netlogo/tests/self_tests.nls",
+      "kind": "source_code"
+    },
+    {
+      "path": "src/netlogo/tests/smoke-experiments.md",
+      "kind": "documentation"
+    }
+  ],
+  "points": [
+    {
+      "point": "The recorded NetLogo verification is neither accurately traced to the harness nor independently corroborated: `smoke-experiments.md` reports `setup-defaults` followed by `setup` and a passing run on 2026-08-16, but the BehaviorSpace experiment uses `set-default-parameters` and `setup` and never invokes `setup-defaults`, while `run-headless.sh` deletes its temporary log and table on exit.",
+      "why_it_matters": "The loading, compilation, self-test pass, sentinel, and one-step `go` claims therefore rest only on a summary rather than saved results. The absence of retained outputs also limits the reported mechanics and bottleneck verification evidence.",
+      "to_ask": "Correct the documented procedure and preserve or supply the exact command output, NetLogo log, BehaviorSpace table, per-test results, and run metadata, or qualify the claims as uncorroborated historical reports.",
+      "rests_on": [
+        "claim-005/d1",
+        "claim-005/d2",
+        "claim-005/c1",
+        "claim-005/c2",
+        "claim-005/c4",
+        "claim-005/c9",
+        "claim-005/c10",
+        "claim-005/m2",
+        "claim-006/m2"
+      ],
+      "claims": [
+        "claim-005",
+        "claim-006",
+        "claim-002"
+      ]
+    },
+    {
+      "point": "The documentation is inconsistent about attraction and overgeneralizes the five-term equation: `docs/mods.md` includes target attraction, whereas the NetLogo documentation says there is no optional attraction term and its code sums only desired, pedestrian, boundary, and noise forces, while Julia alone implements optional target attraction.",
+      "why_it_matters": "The stated equation of motion does not describe the NetLogo implementation, and the release's own documentation disagrees about whether attraction exists. Readers consequently cannot determine which force model each artifact is intended to replicate.",
+      "to_ask": "Revise the equation and scope statements to identify the mechanisms supplied by each implementation, or align the implementations and documentation.",
+      "rests_on": [
+        "claim-001/d1",
+        "claim-001/d2",
+        "claim-001/c1",
+        "claim-001/c2",
+        "claim-001/c4",
+        "claim-001/c5",
+        "q7"
+      ],
+      "claims": [
+        "claim-001"
+      ]
+    },
+    {
+      "point": "The documentation repeatedly cites plans, tasks, module mappings, and a verification plan under `omf-artifacts/implementation/julia/` and `omf-artifacts/implementation/netlogo/`, but no such directory is present in the release.",
+      "why_it_matters": "The documented traceability and verification strategy cannot be inspected, further limiting assessment of the evidence behind the recorded pass set.",
+      "to_ask": "Include the referenced artifacts in the release or replace the citations with accessible, self-contained traceability and verification documentation.",
+      "rests_on": [
+        "q1",
+        "q12"
+      ],
+      "claims": [
+        "claim-005"
+      ]
+    },
+    {
+      "point": "The model description leaves key mechanics under-specified: it does not give the driving relaxation-time value or the noise term's functional form and parameters, and it does not document the repulsion prefactor or numerical scale.",
+      "why_it_matters": "The equation and prose alone do not fully specify the driving, stochastic, and repulsion mechanisms, limiting independent reproduction and comparison of the two implementations from the model description.",
+      "to_ask": "Add the missing functional forms, parameter definitions, and values or defaults needed to reconstruct each documented force term.",
+      "rests_on": [
+        "claim-001/a1",
+        "claim-002/a1"
+      ],
+      "claims": [
+        "claim-001",
+        "claim-002"
+      ]
+    },
+    {
+      "point": "The evidence described as “swept bottleneck nonpenetration” is not specified: the documentation lists test names but gives no sweep procedure, parameter ranges, individual outcomes, or failure cases, and no retained output establishes the sweep's coverage.",
+      "why_it_matters": "Static inspection supports the implemented wall and doorway branches, but it does not establish nonpenetration across the implied sweep or arbitrary states and parameter combinations. The strength and scope of this bottleneck evidence therefore cannot be determined.",
+      "to_ask": "Document the swept variables, ranges, tested cases, and individual results with retained output, or narrow the evidence claim to the specifically implemented tests.",
+      "rests_on": [
+        "claim-006/a1",
+        "claim-006/l1",
+        "claim-006/m2",
+        "claim-006/m3",
+        "q9"
+      ],
+      "claims": [
+        "claim-006"
+      ]
+    }
+  ],
+  "method_questions": [
+    {
+      "question": "Should the release be evaluated as two independent simplified partial replications or against a canonical implementation, and is qualitative or numerical agreement between Julia and NetLogo an intended objective despite differing defaults and the absence of a parity claim?",
+      "rests_on": [
+        "q2",
+        "q8",
+        "q11"
+      ]
+    },
+    {
+      "question": "Are lane formation and bottleneck oscillation intended eventual targets, and what evidence would distinguish successful explanatory reproduction from mechanics-only self-tests?",
+      "rests_on": [
+        "q3",
+        "claim-008/l1"
+      ]
+    },
+    {
+      "question": "Is calibration to empirical pedestrian data or quantitative predictive accuracy outside the project entirely, and if so what validation standard should support its intended explanatory use?",
+      "rests_on": [
+        "q4",
+        "claim-008/d2",
+        "claim-008/a1"
+      ]
+    },
+    {
+      "question": "Is all-pairs exponentially decaying repulsion with no distance cutoff an acceptable operationalization of “local perception” and “immediate surroundings”, and how should that choice affect interpretation of collective dynamics?",
+      "rests_on": [
+        "claim-008/d1",
+        "claim-008/r1",
+        "claim-002/d1",
+        "claim-002/c2",
+        "claim-002/c6"
+      ]
+    }
+  ],
+  "points_reason": null,
+  "spend": {
+    "calls": 46,
+    "seconds": 3984.22,
+    "input_tokens": 897954,
+    "cached_input_tokens": null,
+    "output_tokens": 58192
+  }
+}

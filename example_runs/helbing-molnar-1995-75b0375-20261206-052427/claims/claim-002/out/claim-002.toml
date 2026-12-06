@@ -1,0 +1,107 @@
+claim_id = "claim-002"
+summary = '''The statement and both conditions hold in each implementation. Julia uses exp(-effective_surface_distance / decay_length), with decay_length taken from interaction_range, and NetLogo uses the algebraically equivalent exponent with pedestrian-repulsion-range; both loop over every other pedestrian for every focal pedestrian without a distance cutoff. No saved numerical force outputs or timing results are included, so the findings come from static code inspection rather than reproduced runs.'''
+limitations = ['''Nothing was executed, so the Julia tests and NetLogo self-tests were not independently reproduced and no saved numerical force outputs were available to inspect.''', '''The O(N^2) characterization is inferred from the nested per-agent/full-agent-list loops; there are no saved runtime measurements establishing empirical scaling.''']
+reviewer_checks = ['''Confirm that any external test logs correspond to the bundled Julia and NetLogo source versions.''', '''If runtime complexity matters, benchmark growing pedestrian counts; the release supplies code structure, not performance measurements.''']
+
+[[rows]]
+row = "statement"
+finding = "holds"
+because = '''Julia evaluates repulsion with interaction_range as the exponential decay length and visits every other state for each agent; NetLogo uses the equivalent surface-distance exponent with pedestrian-repulsion-range and the same full-list evaluation. Neither implementation applies a cutoff, giving O(N^2) directed pair evaluations per step.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    effective_surface_distance = dist - (agent.radius + other.radius)
+    decay_length = max(params.interaction_range, EPS)
+    weight = perception_weight(agent, other, params)
+    scale = params.repulsion_strength * weight * exp(-effective_surface_distance / decay_length)'''
+shows = '''Julia exponential surface-distance repulsion and interaction_range decay length'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    for other in states
+        if other.id == agent.id
+            continue
+        end
+        total_force += compute_interaction_force(agent, other, params)
+    end
+...
+        forces = [compute_force(states[i], states, params, rng, model) for i in eachindex(states)]'''
+shows = '''Julia evaluates all other states for every focal agent'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  let range-safe max list pedestrian-repulsion-range 0.0001
+  let magnitude pedestrian-repulsion-strength * perception-weight * exp ((([radius] of focal-pedestrian) + [radius] of neighbor-pedestrian - separation) / range-safe)'''
+shows = '''NetLogo exponential surface-distance repulsion and range parameter'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  foreach ordered-pedestrians [ focal-pedestrian ->
+    ask focal-pedestrian [ compute-next-state ordered-pedestrians ]
+  ]
+...
+  foreach ordered-pedestrians [ neighbor-pedestrian ->
+    if [pedestrian-id] of neighbor-pedestrian != pedestrian-id [
+      let pair-force pedestrian-repulsion-vector self neighbor-pedestrian'''
+shows = '''NetLogo iterates the full pedestrian list for every focal pedestrian'''
+
+[[rows]]
+row = "condition 1"
+finding = "holds"
+because = '''For noncoincident pairs, Julia subtracts both radii from center separation and uses exp(-surface_distance / max(interaction_range, EPS)); NetLogo's exponent (r_focal + r_neighbor - separation) / range-safe is algebraically the same form. Each implementation also has a test asserting the corresponding exponential ratio, although no test output is saved.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    effective_surface_distance = dist - (agent.radius + other.radius)
+    decay_length = max(params.interaction_range, EPS)
+    weight = perception_weight(agent, other, params)
+    scale = params.repulsion_strength * weight * exp(-effective_surface_distance / decay_length)'''
+shows = '''Julia implements exponential decay in center distance minus the two radii'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  let range-safe max list pedestrian-repulsion-range 0.0001
+  let magnitude pedestrian-repulsion-strength * perception-weight * exp ((([radius] of focal-pedestrian) + [radius] of neighbor-pedestrian - separation) / range-safe)'''
+shows = '''NetLogo implements the equivalent negative surface-distance exponential'''
+
+[[rows.citations]]
+path = "src/julia/test/runtests.jl"
+quote = '''    @test norm(f_far) / norm(f_near) ≈ exp(-(surface_far - surface_near) / params.interaction_range) atol = 1e-12'''
+shows = '''Julia test encodes the exponential ratio using interaction_range'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/self_tests.nls"
+quote = '''  assert-close (mag-1 / mag-2) exp 1 0.000001 "Exponential surface-distance ratio mismatch"'''
+shows = '''NetLogo self-test encodes an exponential surface-distance ratio check'''
+
+[[rows]]
+row = "condition 2"
+finding = "holds"
+because = '''Julia calls compute_force for every state and its inner loop computes interaction force for every state with a different id; NetLogo likewise computes next state for every focal pedestrian while iterating every other entry in ordered-pedestrians. The only exclusions are self-pairs, not distance-selected neighbors, so there is no cutoff neighborhood and the per-step work is O(N^2).'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    for other in states
+        if other.id == agent.id
+            continue
+        end
+        total_force += compute_interaction_force(agent, other, params)
+    end
+...
+        forces = [compute_force(states[i], states, params, rng, model) for i in eachindex(states)]'''
+shows = '''Julia has N-1 pair visits inside an N-agent force evaluation'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  foreach ordered-pedestrians [ focal-pedestrian ->
+    ask focal-pedestrian [ compute-next-state ordered-pedestrians ]
+  ]
+...
+  foreach ordered-pedestrians [ neighbor-pedestrian ->
+    if [pedestrian-id] of neighbor-pedestrian != pedestrian-id [
+      let pair-force pedestrian-repulsion-vector self neighbor-pedestrian
+      set pedestrian-force-x (pedestrian-force-x + item 0 pair-force)
+      set pedestrian-force-y (pedestrian-force-y + item 1 pair-force)
+    ]
+  ]'''
+shows = '''NetLogo has a full-list pair loop inside a full-list focal-agent loop'''

@@ -1,0 +1,224 @@
+claim_id = "claim-004"
+summary = '''Both the Julia and NetLogo implementations contain finite repulsive wall-force calculations, radius-aware outer-domain clamping, two wall segments separated by a doorway, and bottleneck crossing confinement. The statement and both conditions therefore hold at the level of the released code. The source tests exercise these mechanisms, but no saved numerical trajectories or headless result tables are included to confirm runtime behavior independently.'''
+limitations = ['''This was static inspection only; neither the Julia tests nor the pinned NetLogo 7.0.4 headless tests were run.''', '''The release has source tests and documentation reporting passes, but no committed numerical trajectories, penetration measurements, or NetLogo result table; the headless harness creates its table and log in a temporary directory that is deleted on exit.''']
+reviewer_checks = ['''Run the Julia and pinned NetLogo 7.0.4 test suites and preserve their outputs, including the self-tests-passed? sentinel.''', '''Exercise outer-boundary and bottleneck cases with several radii, large steps, and oblique approaches in both implementations, checking positions after every step rather than only final containment.''', '''Confirm that any claimed Julia/NetLogo comparison aligns their different scenario and parameter defaults; the release does not claim numerical parity.''']
+
+[[rows]]
+row = "statement"
+finding = "holds"
+because = '''Julia computes a normalized, bounded border repulsion, clamps each proposed outer-domain position using the agent radius, and constructs and confines motion across two bottleneck wall segments. NetLogo likewise calculates finite segment forces and applies radius-aware outer and swept bottleneck confinement around its doorway.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function boundary_push(distance_to_wall::Float64, margin::Float64, strength::Float64)
+    if margin <= 0.0 || distance_to_wall >= margin
+        return 0.0
+    end
+    scaled = (margin - distance_to_wall) / margin
+    return strength * (exp(scaled) - 1.0) / (exp(1.0) - 1.0)
+end'''
+shows = '''Julia border repulsion is zero beyond the margin and reaches the finite configured strength at the wall.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function clamp_position_to_domain(pos::SVector{2,Float64}, params::ModelParameters, radius::Float64)
+    lower_x = radius
+    upper_x = params.width - radius
+    lower_y = radius
+    upper_y = params.height - radius
+    x = lower_x <= upper_x ? clamp(pos[1], lower_x, upper_x) : params.width / 2.0
+    y = lower_y <= upper_y ? clamp(pos[2], lower_y, upper_y) : params.height / 2.0
+    return SVector(x, y)
+end'''
+shows = '''Julia outer-domain limits include the pedestrian radius.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    lower_segment = (x = wall_x, y_min = 0.0, y_max = center_y - gap_half)
+    upper_segment = (x = wall_x, y_min = center_y + gap_half, y_max = height)
+    return (lower_segment, upper_segment)'''
+shows = '''Julia represents the bottleneck as lower and upper vertical segments separated by the doorway gap.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    crossing_x = (old_pos[1] - wall_x) * (proposed_pos[1] - wall_x) <= 0.0
+    if crossing_x && abs(proposed_pos[1] - old_pos[1]) > EPS
+        t = (wall_x - old_pos[1]) / (proposed_pos[1] - old_pos[1])
+        y_at_wall = old_pos[2] + clamp(t, 0.0, 1.0) * (proposed_pos[2] - old_pos[2])
+        if door_lower <= y_at_wall <= door_upper
+            return proposed_pos
+        end'''
+shows = '''Julia permits a swept wall crossing only when its intersection lies within the radius-adjusted doorway interval.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  let range-safe max list decay-range 0.0001
+  let magnitude strength * exp ((radius - wall-distance) / range-safe)
+  report list (delta-x * magnitude) (delta-y * magnitude)'''
+shows = '''NetLogo wall force is an exponential evaluated at finite wall distance, without a singular inverse-distance term.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  set next-x clamp-number proposed-x safe-x-min safe-x-max
+  set next-y clamp-number proposed-y safe-y-min safe-y-max'''
+shows = '''NetLogo clamps proposed positions to safe limits computed from radius and corridor dimensions.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''    let lower-wall segment-force bottleneck-wall-x 0 bottleneck-wall-x gap-bottom boundary-strength boundary-range
+    let upper-wall segment-force bottleneck-wall-x gap-top bottleneck-wall-x corridor-height boundary-strength boundary-range'''
+shows = '''NetLogo applies segment forces to two continuous vertical walls around the gap.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''    if crossed-wall? or (on-wall? and (proposed-y < gap-bottom or proposed-y > gap-top)) [
+      ifelse y-at-wall > gap-bottom and y-at-wall < gap-top [
+        set next-x clamp-number proposed-x safe-x-min safe-x-max
+        set next-y clamp-number proposed-y safe-y-min safe-y-max
+      ] [
+        ifelse original-x <= wall-x [
+          set next-x (wall-x - radius)
+        ] [
+          set next-x (wall-x + radius)
+        ]'''
+shows = '''NetLogo admits doorway crossings and otherwise stops crossing motion at a radius-offset wall position.'''
+
+[[rows]]
+row = "condition 1"
+finding = "holds"
+because = '''Julia's wall term is zero at or beyond `border_margin` and equals the finite `border_strength` at zero wall distance; its move integration calls `clamp_position_to_domain` with `state.radius`, whose x/y limits are `[radius, width-radius]` and `[radius, height-radius]`. NetLogo evaluates a finite exponential segment force and clamps the proposed move to the analogous radius-based outer bounds.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function boundary_push(distance_to_wall::Float64, margin::Float64, strength::Float64)
+    if margin <= 0.0 || distance_to_wall >= margin
+        return 0.0
+    end
+    scaled = (margin - distance_to_wall) / margin
+    return strength * (exp(scaled) - 1.0) / (exp(1.0) - 1.0)
+end
+
+function compute_axis_boundary_force(pos_val::Float64, margin::Float64, limit::Float64, strength::Float64)
+    return boundary_push(pos_val, margin, strength) - boundary_push(limit - pos_val, margin, strength)
+end'''
+shows = '''The difference of opposite border terms gives a finite inward force near each outer border.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function clamp_position_to_domain(pos::SVector{2,Float64}, params::ModelParameters, radius::Float64)
+    lower_x = radius
+    upper_x = params.width - radius
+    lower_y = radius
+    upper_y = params.height - radius
+    x = lower_x <= upper_x ? clamp(pos[1], lower_x, upper_x) : params.width / 2.0
+    y = lower_y <= upper_y ? clamp(pos[2], lower_y, upper_y) : params.height / 2.0
+    return SVector(x, y)
+end'''
+shows = '''Julia hard confinement explicitly uses the individual agent radius on all four sides.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    new_vel = clamp_speed(state.vel + force * dt, params.desired_speed)
+    proposed_pos = clamp_position_to_domain(state.pos + new_vel * dt, params, state.radius)
+    if haskey(model.properties, :scenario) && model.properties[:scenario] === :bottleneck
+        proposed_pos = confine_bottleneck_motion(state.pos, proposed_pos, state.radius, model)
+    end
+    agent.vel = as_tuple((proposed_pos - state.pos) / dt)
+    move_agent!(agent, model, dt)'''
+shows = '''The discrete Julia integration path applies outer confinement before bottleneck confinement and derives velocity from the confined displacement.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  let range-safe max list decay-range 0.0001
+  let magnitude strength * exp ((radius - wall-distance) / range-safe)
+  report list (delta-x * magnitude) (delta-y * magnitude)'''
+shows = '''NetLogo segment force has a finite exponential magnitude for the supplied finite parameters and wall distance.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''to apply-nonpenetration
+  let original-x xcor
+  let original-y ycor
+  let proposed-x next-x
+  let proposed-y next-y
+  let safe-x-min radius
+  let safe-x-max corridor-width - radius
+  let safe-y-min radius
+  let safe-y-max corridor-height - radius
+
+  set next-x clamp-number proposed-x safe-x-min safe-x-max
+  set next-y clamp-number proposed-y safe-y-min safe-y-max'''
+shows = '''The NetLogo move rule applies radius-aware hard outer-domain confinement.'''
+
+[[rows]]
+row = "condition 2"
+finding = "holds"
+because = '''Julia centers a gap of `door_width / 2` on each side of `height / 2`, leaving lower and upper continuous vertical wall segments, and its crossing test uses radius-adjusted `door_lower`/`door_upper`. NetLogo similarly calls its closest-point `segment-force` routine for lower and upper wall segments and permits crossing only when the computed wall-intersection y lies strictly between `gap-bottom` and `gap-top`.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function compute_bottleneck_walls(model)
+    props = model.properties
+    if !haskey(props, :scenario) || props[:scenario] !== :bottleneck
+        return nothing
+    end
+    wall_x = props[:wall_x]::Float64
+    door_width = props[:door_width]::Float64
+    height = props[:params].height
+    gap_half = door_width / 2.0
+    center_y = height / 2.0
+    lower_segment = (x = wall_x, y_min = 0.0, y_max = center_y - gap_half)
+    upper_segment = (x = wall_x, y_min = center_y + gap_half, y_max = height)
+    return (lower_segment, upper_segment)
+end'''
+shows = '''Julia builds exactly two vertical wall segments separated by a centered doorway.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function compute_bottleneck_interval(model, agent_radius::Float64)
+    props = model.properties
+    wall_x = props[:wall_x]::Float64
+    door_width = props[:door_width]::Float64
+    height = props[:params].height
+    center_y = height / 2.0
+    gap_half = door_width / 2.0
+    return wall_x, center_y - gap_half + agent_radius, center_y + gap_half - agent_radius
+end'''
+shows = '''Julia shrinks the passable doorway interval by the agent radius at both edges.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''    let lower-wall segment-force bottleneck-wall-x 0 bottleneck-wall-x gap-bottom boundary-strength boundary-range
+    let upper-wall segment-force bottleneck-wall-x gap-top bottleneck-wall-x corridor-height boundary-strength boundary-range
+    set fx fx + (item 0 lower-wall) + (item 0 upper-wall)
+    set fy fy + (item 1 lower-wall) + (item 1 upper-wall)'''
+shows = '''NetLogo constructs bottleneck forces from two vertical continuous wall segments around the doorway.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  if denom > 0 [
+    set t (((apx * abx) + (apy * aby)) / denom)
+  ]
+  if t < 0 [ set t 0 ]
+  if t > 1 [ set t 1 ]
+
+  let nearest-x (ax + (t * abx))
+  let nearest-y (ay + (t * aby))'''
+shows = '''NetLogo projects onto the clamped segment parameter, so force evaluation uses the entire finite segment including its endpoints.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''    if crossed-wall? or (on-wall? and (proposed-y < gap-bottom or proposed-y > gap-top)) [
+      ifelse y-at-wall > gap-bottom and y-at-wall < gap-top [
+        set next-x clamp-number proposed-x safe-x-min safe-x-max
+        set next-y clamp-number proposed-y safe-y-min safe-y-max
+      ] [
+        ifelse original-x <= wall-x [
+          set next-x (wall-x - radius)
+        ] [
+          set next-x (wall-x + radius)
+        ]
+        set next-y clamp-number y-at-wall safe-y-min safe-y-max
+      ]
+    ]'''
+shows = '''NetLogo's bottleneck rule allows passage through the doorway and blocks non-doorway crossings at a radius offset.'''

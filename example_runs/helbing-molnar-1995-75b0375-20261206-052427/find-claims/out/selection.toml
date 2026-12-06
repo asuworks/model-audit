@@ -1,0 +1,94 @@
+open_questions = [
+'''Purpose recheck: the documentation frames the release as two simplified partial replications aimed at reproducible mechanics, with the model offered as an explanatory tool rather than a predictor. No candidate needed a purpose revision; the documentation makes no outcome claim about emergent crowd behaviour, so no finding about lane formation or oscillation exists to select.''',
+'''Scope uncertainty: the documentation describes two artifacts (a Julia package at version 0.1.0 and a NetLogo harness at version 0.2.0) and states that defaults "may differ from Julia unless explicitly aligned" and that there is no numerical parity claim, so selected claims that say "the implementation" are ambiguous about which artifact they are asserted for.''',
+'''The verification evidence the selected claims rest on is a recorded run under a pinned containerised NetLogo 7.0.4; the referenced implementation artifacts under `omf-artifacts/` are absent from this release, so neither the verification plan nor the recorded output behind the pass set can be inspected here.''',
+'''The documentation contradicts itself on attractive forces (specified in `docs/mods.md`, listed as absent in both implementation READMEs). The contradiction is resolved only by checking the code, which is why the associated candidate was kept eligible but not selected as fundamental.'''
+]
+
+[[selected_claims]]
+claim_id = "claim-001"
+why_fundamental = '''It is the model's defining construction: the documentation describes the whole repository as an implementation of a model in which pedestrian motion is the sum of driving, repulsive, boundary and stochastic terms, so this additive structure is the thing being replicated in both languages.'''
+contribution_if_false = '''If pedestrian motion in the implementations were not the specified additive sum of relaxation, pedestrian repulsion, border repulsion, attraction and noise, the release would not be a replication of the social force model at all, and the overview, the equation of motion and the mechanism-level self-tests would all lose their subject.'''
+
+[[selected_claims.centrality_citations]]
+path = "README.md"
+quote = '''The Social Force Model describes pedestrian motion as the result of driving, repulsive, and stochastic forces. The implementations in this repository are simplified partial replications aimed at reproducible mechanics rather than a verbatim reproduction of every published detail.'''
+
+[[selected_claims.centrality_citations]]
+path = "docs/mods.md"
+quote = '''The **Social Force Model for Pedestrian Dynamics** is a microscopic agent-based model that represents pedestrian motion as the sum of driving, repulsive, boundary, and stochastic terms.'''
+
+[[selected_claims]]
+claim_id = "claim-008"
+why_fundamental = '''For a model description the abstracting assumptions are what justify the model's advertised role: the documentation derives the "explanatory tool" status of the model directly from local perception, automatic force-response and the omission of cognitive, cultural and route-planning factors.'''
+contribution_if_false = '''If the modelled pedestrians were not limited to local perception and automatic force response, or if cognitive factors were part of the construction, the documentation's conclusion that the model is an explanatory tool rather than a high-precision predictor of individual trajectories would have no basis and would need substantial revision.'''
+
+[[selected_claims.centrality_citations]]
+path = "docs/mods.md"
+quote = '''Consequently, the model is intended as an **explanatory tool** for collective dynamics rather than a high-precision predictive tool for individual trajectories.'''
+
+[[selected_claims.centrality_citations]]
+path = "docs/mods.md"
+quote = '''The model operates under several key assumptions:'''
+
+[[selected_claims]]
+claim_id = "claim-002"
+why_fundamental = '''Exponential surface-distance repulsion with `interaction_range` as decay length is the pedestrian-interaction mechanism the release advertises and the one mechanism for which it documents a specific quantitative check (the exponential surface-distance ratio), so it carries a central part of the replication claim.'''
+contribution_if_false = '''If repulsion were not exponential in surface distance, or if `interaction_range` were not the decay length, the advertised key feature and the documented exponential-ratio check would both be wrong, and the replication's central interaction mechanism would have to be re-specified.'''
+
+[[selected_claims.centrality_citations]]
+path = "README.md"
+quote = '''- **Pedestrian Repulsion**: Exponential surface-distance repulsion; `interaction_range` acts as the decay length, and forces are computed as all-pairs O(N²).'''
+
+[[selected_claims.centrality_citations]]
+path = "README.md"
+quote = '''The documented pass set covers format load/compile, setup and mechanics assertions, deterministic stepping, the exponential surface-distance ratio check, boundary/confinement checks, swept bottleneck nonpenetration, one BehaviorSpace `go` step, and the `self-tests-passed?` sentinel.'''
+
+[[selected_claims]]
+claim_id = "claim-005"
+why_fundamental = '''The release's stated methodological contribution is reproducible mechanics-focused verification under a pinned environment, and this pass set is the concrete evidence the documentation offers for that contribution; it is what the repository's "validation" section reports.'''
+contribution_if_false = '''If the model did not load and compile, or `setup` or `run-self-tests` did not pass and leave `self-tests-passed? = true`, the documented headless evidence and the claim that the NetLogo artifact passes mechanics-focused tests under pinned NetLogo 7.0.4 would be withdrawn, leaving the release without its stated verification result.'''
+
+[[selected_claims.centrality_citations]]
+path = "src/netlogo/README.md"
+quote = '''This is a partial implementation that passes mechanics-focused headless tests under pinned NetLogo 7.0.4. It intentionally does not claim lane-formation or oscillation validation, numerical parity, or resolved initial-overlap rejection.'''
+
+[[selected_claims.centrality_citations]]
+path = "README.md"
+quote = '''Pinned NetLogo 7.0.4 headless evidence is recorded from `make netlogo-test` on 2026-08-16.'''
+
+[[selected_claims]]
+claim_id = "claim-006"
+why_fundamental = '''The bottleneck scenario with doorway/wall nonpenetration is the only scenario-level behaviour the documentation names in its lists of implemented features and verified items ("swept bottleneck nonpenetration"), so it carries the release's demonstration that confinement holds in a crowd-relevant geometry.'''
+contribution_if_false = '''If the bottleneck scenario did not use continuous wall segments with nonpenetration at the doorway and walls, the documented bottleneck and confinement evidence would be void, and both the NetLogo feature list and the recorded pass set would have to drop that capability.'''
+
+[[selected_claims.centrality_citations]]
+path = "README.md"
+quote = '''The NetLogo model includes desired-velocity relaxation, exponential surface-distance pedestrian repulsion, anisotropic perception, finite boundary forces, Gaussian noise, speed clamping, deterministic seeded setup, corridor and bottleneck scenarios, and swept bottleneck nonpenetration.'''
+
+[[selected_claims.centrality_citations]]
+path = "docs/mods.md"
+quote = '''*   **Bottleneck geometry:** The bottleneck scenario uses continuous wall segments and nonpenetration at the doorway/walls.'''
+
+[[excluded_claims]]
+claim_id = "claim-003"
+reason = "peripheral"
+explanation = '''The border-repulsion element is already contained in the additive structure of claim-001, and the distinctive part — radius-aware hard confinement in the discrete move step — is documented as a numerical safeguard "to keep agents inside the domain" rather than as part of the explanatory construction, so its falsity would not revise the central contribution.'''
+
+[[excluded_claims]]
+claim_id = "claim-004"
+reason = "budget"
+explanation = '''Seeded reproducibility of the Julia runs is a genuine documented methodological property that would need revision if false, but it is asserted once, without any reported seed or replication evidence, and it ranks below the specification, scope and verification claims that carry the release's stated contribution.'''
+
+[[excluded_claims]]
+claim_id = "claim-007"
+reason = "peripheral"
+explanation = '''The attraction term is optional in the formulation and is explicitly listed as absent from the implementations in both limitation lists, so the documented contribution does not depend on it; the documentation's self-contradiction is recorded in open_questions.'''
+
+[[missed_claims]]
+statement = '''In the recorded NetLogo 7.0.4 headless run, the desired-force check passes, with the test starting from zero velocity before the agent's velocity matches its desired velocity.'''
+why_fundamental = '''It is the only documented self-test item reported as an observed behaviour rather than as a test name, and it is the behavioural evidence standing behind the desired-velocity driving term that claim-001 specifies but does not otherwise support; it would be a natural extension of claim-005 or a separate finding.'''
+
+[[missed_claims.citations]]
+path = "src/netlogo/tests/smoke-experiments.md"
+quote = '''- The desired-force test starts from zero velocity before matching desired velocity.'''

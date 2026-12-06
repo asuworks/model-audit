@@ -1,0 +1,27 @@
+{
+ "sent": "2026-12-06T05:46:49.153357+00:00",
+ "status": 200,
+ "headers": {
+  "content-type": "text/event-stream; charset=utf-8",
+  "x-obleth-reasoning-effort": "medium"
+ },
+ "seconds_to_first_byte": 10.524,
+ "seconds": 344.949,
+ "response_bytes": 344744,
+ "complete": true,
+ "reason": null,
+ "usage": {
+  "co2_g": 35.020221,
+  "completion_tokens": 2917,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1358
+  },
+  "energy_wh": 103.917571,
+  "prompt_tokens": 18737,
+  "prompt_tokens_details": {
+   "cached_tokens": 9216,
+   "created_cache_tokens": 9216
+  },
+  "total_tokens": 21654
+ }
+}

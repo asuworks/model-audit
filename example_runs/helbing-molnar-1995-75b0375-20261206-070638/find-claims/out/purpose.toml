@@ -1,0 +1,81 @@
+document_type = "model_description"
+open_questions = ['''The documentation repeatedly points to artifacts under `omf-artifacts/implementation/julia/` and `omf-artifacts/implementation/netlogo/` (plan, tasks, module-mapping, verification-plan) as the places holding the implementation and verification documentation, but no such directory exists in this release, so the documented verification strategy cannot be inspected. It is therefore unclear how much of the intended verification scope is captured in the bundle.''', '''The documentation says emergent crowd patterns (lane formation, bottleneck oscillation) and Julia-NetLogo numerical parity are not claimed, but it does not say whether either is intended future work or whether the model is meant to be used at all for the explanatory purpose stated in `docs/mods.md`.''', '''It is unclear which implementation's configuration is canonical: the README states that "parameter/scenario defaults may differ from Julia unless explicitly aligned", without naming a reference default set or the alignment procedure.''', '''Beyond listing the Julia package and the NetLogo artifact plus pinned headless test evidence, the documentation does not state a target user, a study, or a comparison that the release is meant to support, so the objectives below are read off the stated modeling and verification scope rather than from a posed research question.''']
+
+[purpose]
+summary = '''The release documents two implementations (a Julia/Agents.jl package and a native NetLogo 7.0.4 artifact) of the Helbing and Molnár (1995) social force model of pedestrian motion, offered as simplified partial replications whose stated aim is reproducible force and integration mechanics rather than a verbatim, validated reproduction of published crowd behavior.'''
+
+[[purpose.citations]]
+path = "README.md"
+quote = '''This repository contains a Julia implementation and a native NetLogo 7.0.4 artifact of the Social Force Model for pedestrian dynamics, based on work by Dirk Helbing and Péter Molnár (1995).'''
+shows = "the model the documentation is about and the two implementation targets"
+
+[[purpose.citations]]
+path = "README.md"
+quote = '''The implementations in this repository are simplified partial replications aimed at reproducible mechanics rather than a verbatim reproduction of every published detail.'''
+shows = "the intended role: reproducible mechanics, not full reproduction"
+
+[[purpose.citations]]
+path = "docs/mods.md"
+quote = '''The **Social Force Model for Pedestrian Dynamics** is a microscopic agent-based model that represents pedestrian motion as the sum of driving, repulsive, boundary, and stochastic terms.'''
+shows = "the modeled phenomenon and its representation"
+
+[[purpose.citations]]
+path = "docs/mods.md"
+quote = '''Consequently, the model is intended as an **explanatory tool** for collective dynamics rather than a high-precision predictive tool for individual trajectories.'''
+shows = "the intended use of the model"
+
+[[objectives]]
+objective_id = "objective-001"
+kind = "objective"
+statement = '''Provide a Julia (Agents.jl) package that replicates the core social force mechanics of the 1995 model as a simplified partial replication: desired-velocity driving with speed clamping, exponential pedestrian repulsion evaluated all-pairs, finite boundary repulsion plus radius-aware hard confinement, optional attractive forces, and stochastic fluctuations.'''
+formulation = "explicit"
+
+[[objectives.citations]]
+path = "src/julia/README.md"
+quote = '''This directory contains the Julia package for a simplified partial replication of the pedestrian social-force model described in Helbing and Molnár (1995).'''
+
+[[objectives.citations]]
+path = "docs/mods.md"
+quote = '''The total acceleration of a pedestrian is the result of three primary mechanisms:'''
+shows = "the mechanisms the Julia replication is organized around"
+
+[[objectives.citations]]
+path = "docs/mods.md"
+quote = '''*   **Attractive Forces:** Optionally, the model accounts for attractions toward specific targets or social groups, which can pull pedestrians away from their primary path.'''
+
+[[objectives]]
+objective_id = "objective-002"
+kind = "objective"
+statement = '''Provide a native NetLogo 7.0.4 artifact of the same model whose scope also covers anisotropic perception, Gaussian noise, deterministic seeded setup, and corridor and bottleneck scenarios with swept bottleneck nonpenetration.'''
+formulation = "explicit"
+
+[[objectives.citations]]
+path = "README.md"
+quote = '''The NetLogo model includes desired-velocity relaxation, exponential surface-distance pedestrian repulsion, anisotropic perception, finite boundary forces, Gaussian noise, speed clamping, deterministic seeded setup, corridor and bottleneck scenarios, and swept bottleneck nonpenetration.'''
+shows = "the modeled mechanisms and scenarios targeted by the NetLogo artifact"
+
+[[objectives.citations]]
+path = "src/netlogo/README.md"
+quote = '''This is a partial implementation that passes mechanics-focused headless tests under pinned NetLogo 7.0.4. It intentionally does not claim lane-formation or oscillation validation, numerical parity, or resolved initial-overlap rejection.'''
+shows = "the stated scope boundary of the NetLogo artifact"
+
+[[objectives]]
+objective_id = "objective-003"
+kind = "objective"
+statement = '''Establish correctness through reproducible, mechanics-focused verification — deterministic seeded runs, synchronous snapshot stepping, and pinned headless self-tests under NetLogo 7.0.4 — instead of validating emergent crowd patterns such as lane formation or bottleneck oscillation.'''
+formulation = "explicit"
+
+[[objectives.citations]]
+path = "docs/mods.md"
+quote = '''- **Verification scope:** Current tests check package loading, force mechanics, snapshot stepping, and boundary/nonpenetration behavior; they do not establish emergent crowd patterns.'''
+shows = "the intended verification standard"
+
+[[objectives.citations]]
+path = "README.md"
+quote = '''Pinned NetLogo 7.0.4 headless evidence is recorded from `make netlogo-test` on 2026-08-16.'''
+shows = "the reproducible evidence the documentation aims to supply"
+
+[[objectives.citations]]
+path = "src/netlogo/tests/smoke-experiments.md"
+quote = '''- deterministic fingerprint'''
+shows = "a reproducibility-oriented self-test item"

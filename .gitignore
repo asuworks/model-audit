@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+dist/
+workspace/
+*.pyc
+.env
+releases/
+runs/
+thoughts/
+.claude/

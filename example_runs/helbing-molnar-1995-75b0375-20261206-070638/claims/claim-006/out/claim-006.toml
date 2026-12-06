@@ -1,0 +1,142 @@
+claim_id = "claim-006"
+summary = '''The NetLogo harness is configured for NetLogo 7.0.4, and `make netlogo-test` reaches a headless BehaviorSpace run containing the documented mechanics checks and a final true-sentinel requirement. The passing outcome and its 2026-08-16 recording date remain unverified: the release contains documentation asserting them, but no saved console log, BehaviorSpace table, JSON status output, or other run record.'''
+limitations = [
+  '''Nothing was executed, so compilation, the self-tests, and the BehaviorSpace run were not reproduced.''',
+  '''No saved NetLogo log, BehaviorSpace CSV, JSON status line, or timestamped run artifact is included; the temporary outputs described by the harness are absent from the release.''',
+  '''Static inspection establishes the configured NetLogo version and checksum, not which runtime actually executed the reported runs.'''
+]
+reviewer_checks = [
+  '''Run `make netlogo-test` with the committed Docker configuration and retain its exit code and console output, including the final JSON status.''',
+  '''Preserve the BehaviorSpace table and NetLogo log before temporary-directory cleanup; verify that the final metrics include `self-tests-passed? = true`, one tick, and 40 pedestrians.''',
+  '''Confirm the executed console is NetLogo 7.0.4 and that the downloaded archive matches the SHA-256 pinned in `src/netlogo/Dockerfile`.'''
+]
+
+[[rows]]
+row = "statement"
+finding = "cannot_tell"
+because = '''The code defines the listed self-tests, a one-step BehaviorSpace experiment, and a harness that requires the final sentinel to be true, so the intended pass set is present. However, all run outputs are temporary and none is saved in the release, leaving the asserted passing runs and final `self-tests-passed? = true` outcome unverified.'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/self_tests.nls"
+quote = '''to run-self-tests
+  set self-tests-passed? false
+  test-setup-count-bounds
+  test-desired-force
+  test-limited-velocity
+  test-surface-distance-ratio
+  test-repulsion-direction-decay
+  test-anisotropy
+  test-boundary-interior-monotonic-symmetry
+  test-boundary-post-confinement-velocity
+  test-deterministic-setup-fingerprint
+  test-one-tick-execution
+  test-two-phase-snapshot-regression
+  test-bottleneck-left-right
+  test-bottleneck-diagonal-tunneling
+  test-bottleneck-centerline-vertical-entry
+  test-bottleneck-high-speed
+  test-invalid-gap
+  set self-tests-passed? true
+end'''
+shows = '''The mechanics tests and the true sentinel set only after all of them return.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nlogox"
+quote = '''<experiment name="helbing-social-force-self-tests" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="1">
+      <setup>set-default-parameters
+setup
+set self-tests-passed? false
+run-self-tests
+set-default-parameters
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>ticks</metric>
+        <metric>count pedestrians</metric>
+        <metric>self-tests-passed?</metric>'''
+shows = '''The experiment runs the self-tests and then permits one `go` step while recording the sentinel.'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/run-headless.sh"
+quote = '''tmpdir="$(mktemp -d)"
+cleanup() {
+  rm -rf "$tmpdir"
+}
+trap cleanup EXIT
+
+table_file="$tmpdir/table.csv"
+log_file="$tmpdir/netlogo.log"'''
+shows = '''Both pieces of run output are created in a temporary directory removed on exit.'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/run-headless.sh"
+quote = '''if (last_self != "true") {
+    print "final-self-tests-not-passed" > "/dev/stderr"
+    exit 7
+  }'''
+shows = '''A successful harness exit requires the final self-test sentinel to be true.'''
+
+[[rows]]
+row = "condition 1"
+finding = "holds"
+because = '''The NetLogo image defaults to version 7.0.4 and verifies the downloaded archive against a fixed SHA-256; the native model also declares NetLogo 7.0.4. The Compose build used by the test target does not override the version argument.'''
+
+[[rows.citations]]
+path = "src/netlogo/Dockerfile"
+quote = '''ARG NETLOGO_VERSION=7.0.4
+ARG NETLOGO_SHA256=75636b8469ea4995ec051cfbc91e525f171be84b8f959b86bc080fbff702dfbc
+ARG NETLOGO_URL=https://github.com/NetLogo/NetLogo/releases/download/v${NETLOGO_VERSION}/NetLogo-${NETLOGO_VERSION}-64.tgz'''
+shows = '''The default runtime version and archive integrity pin.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nlogox"
+quote = '''<model version="NetLogo 7.0.4" snapToGrid="true">'''
+shows = '''The model format declares NetLogo 7.0.4.'''
+
+[[rows]]
+row = "condition 2"
+finding = "holds"
+because = '''`make netlogo-test` invokes the `netlogo` Compose service; that service runs `run-headless.sh`, which launches `NetLogo_Console --headless` on the self-test experiment.'''
+
+[[rows.citations]]
+path = "Makefile"
+quote = '''netlogo-test:
+	docker compose run --build --rm --no-deps netlogo'''
+shows = '''The make target enters the NetLogo Compose service.'''
+
+[[rows.citations]]
+path = "docker-compose.yml"
+quote = '''    command: ["bash", "src/netlogo/tests/run-headless.sh"]'''
+shows = '''The NetLogo service executes the headless harness.'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/run-headless.sh"
+quote = '''if ! "$NETLOGO_CONSOLE" --headless \
+  --model "$MODEL_FILE" \
+  --experiment "helbing-social-force-self-tests" \
+  --table "$table_file" \
+  --threads 1 \'''
+shows = '''The harness performs a single-threaded headless model/experiment run.'''
+
+[[rows]]
+row = "condition 3"
+finding = "cannot_tell"
+because = '''The documentation states that evidence was recorded on 2026-08-16, but the only matching code-independent metadata is a release date, not a run record. Since the harness deletes its temporary table and log and the release saves neither, the files cannot establish that a run was recorded on that date.'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/smoke-experiments.md"
+quote = '''The current mechanics-focused evidence was recorded with `make netlogo-test` on 2026-08-16.'''
+shows = '''The author's dated assertion, without accompanying run output.'''
+
+[[rows.citations]]
+path = "CITATION.cff"
+quote = '''date-released: 2026-08-16'''
+shows = '''The date identifies the release, not the execution time of a test.'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/run-headless.sh"
+quote = '''trap cleanup EXIT
+
+table_file="$tmpdir/table.csv"
+log_file="$tmpdir/netlogo.log"'''
+shows = '''The run table and log are temporary rather than committed evidence.'''

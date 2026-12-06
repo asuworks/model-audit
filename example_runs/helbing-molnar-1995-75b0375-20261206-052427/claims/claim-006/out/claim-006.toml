@@ -1,0 +1,108 @@
+claim_id = "claim-006"
+summary = '''The statement and both conditions hold in the source for both implementations. Julia and NetLogo each represent the bottleneck as two continuous vertical wall segments around a doorway and apply crossing-aware confinement that permits doorway passage while blocking wall penetration; no numerical results are involved. Execution and independently retained per-test outcomes remain unverified.'''
+limitations = ['''Nothing was run, so the source implementations and their assertions were not dynamically verified.''', '''The release contains no retained raw BehaviorSpace table/log or Julia test output; the documented pass summary cannot independently confirm individual bottleneck outcomes.''', '''Static inspection does not establish nonpenetration for every possible state or parameter combination beyond the implemented branches and source test cases.''']
+reviewer_checks = ['''Run the Julia Q3 bottleneck test and the pinned NetLogo 7.0.4 self-tests from the current source, retaining their raw outputs.''', '''Confirm doorway passage and blocked wall crossing in both implementations, including diagonal and high-speed moves.''', '''Probe additional radii, doorway widths, and approaches near the doorway endpoints for confinement edge cases.''']
+
+[[rows]]
+row = "statement"
+finding = "holds"
+because = '''Julia constructs lower and upper wall segments and calls bottleneck confinement during integration: a crossing is allowed when its interpolated height is inside the radius-adjusted doorway, otherwise it is stopped at wall_x ± radius. NetLogo likewise constructs two wall segments and calls apply-nonpenetration for each proposed move, allowing a crossing strictly inside the gap and otherwise returning the pedestrian to the appropriate side.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    lower_segment = (x = wall_x, y_min = 0.0, y_max = center_y - gap_half)
+    upper_segment = (x = wall_x, y_min = center_y + gap_half, y_max = height)
+    return (lower_segment, upper_segment)'''
+shows = '''continuous Julia wall segments below and above the doorway'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    crossing_x = (old_pos[1] - wall_x) * (proposed_pos[1] - wall_x) <= 0.0
+    if crossing_x && abs(proposed_pos[1] - old_pos[1]) > EPS
+        t = (wall_x - old_pos[1]) / (proposed_pos[1] - old_pos[1])
+        y_at_wall = old_pos[2] + clamp(t, 0.0, 1.0) * (proposed_pos[2] - old_pos[2])
+        if door_lower <= y_at_wall <= door_upper
+            return proposed_pos
+        end
+        if old_pos[1] < wall_x
+            return SVector(min(proposed_pos[1], wall_x - radius), proposed_pos[2])
+        elseif old_pos[1] > wall_x
+            return SVector(max(proposed_pos[1], wall_x + radius), proposed_pos[2])
+        end'''
+shows = '''Julia doorway crossing and wall-blocking rule'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''    let lower-wall segment-force bottleneck-wall-x 0 bottleneck-wall-x gap-bottom boundary-strength boundary-range
+    let upper-wall segment-force bottleneck-wall-x gap-top bottleneck-wall-x corridor-height boundary-strength boundary-range
+    set fx fx + (item 0 lower-wall) + (item 0 upper-wall)
+    set fy fy + (item 1 lower-wall) + (item 1 upper-wall)'''
+shows = '''NetLogo forces from the two continuous bottleneck wall segments'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  set next-x (xcor + next-vx * dt)
+  set next-y (ycor + next-vy * dt)
+  apply-nonpenetration
+...
+    if crossed-wall? or (on-wall? and (proposed-y < gap-bottom or proposed-y > gap-top)) [
+      ifelse y-at-wall > gap-bottom and y-at-wall < gap-top [
+        set next-x clamp-number proposed-x safe-x-min safe-x-max
+        set next-y clamp-number proposed-y safe-y-min safe-y-max
+      ] [
+        ifelse original-x <= wall-x [
+          set next-x (wall-x - radius)
+        ] [
+          set next-x (wall-x + radius)
+        ]
+        set next-y clamp-number y-at-wall safe-y-min safe-y-max
+      ]
+    ]'''
+shows = '''NetLogo applies doorway-versus-wall confinement to every proposed move'''
+
+[[rows]]
+row = "condition 1"
+finding = "holds"
+because = '''A bottleneck scenario is explicitly implemented in both languages. Julia initializes scenario = :bottleneck with wall_x and door_width properties, while NetLogo accepts scenario = "bottleneck" and initializes opposing pedestrian groups on the two sides of bottleneck-wall-x.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''        scenario = :bottleneck,
+        extra = [
+            :wall_x => wall_x,
+            :door_width => door_width,
+        ],'''
+shows = '''Julia bottleneck scenario and geometry properties'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  if scenario = "bottleneck" [
+    let east-x-max max list x-min (bottleneck-wall-x - pedestrian-radius)
+    let west-x-min min list (corridor-width - pedestrian-radius) (bottleneck-wall-x + pedestrian-radius)
+    create-pedestrian-group east-count "eastbound" blue desired-speed 0 x-min east-x-max y-min y-max 90
+    create-pedestrian-group west-count "westbound" red (- desired-speed) 0 west-x-min (corridor-width - pedestrian-radius) y-min y-max 270
+  ]'''
+shows = '''NetLogo bottleneck setup on both sides of the wall'''
+
+[[rows]]
+row = "condition 2"
+finding = "holds"
+because = '''Both implementations define the doorway as a central gap between lower and upper vertical segments. Julia derives the two segments from door_width and height; NetLogo passes gap-bottom and gap-top as the respective endpoints of the lower and upper segments.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    gap_half = door_width / 2.0
+    center_y = height / 2.0
+    lower_segment = (x = wall_x, y_min = 0.0, y_max = center_y - gap_half)
+    upper_segment = (x = wall_x, y_min = center_y + gap_half, y_max = height)
+    return (lower_segment, upper_segment)'''
+shows = '''Julia doorway and wall geometry'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''    let gap-bounds bottleneck-gap-bounds
+    let gap-bottom item 0 gap-bounds
+    let gap-top item 1 gap-bounds
+    let lower-wall segment-force bottleneck-wall-x 0 bottleneck-wall-x gap-bottom boundary-strength boundary-range
+    let upper-wall segment-force bottleneck-wall-x gap-top bottleneck-wall-x corridor-height boundary-strength boundary-range'''
+shows = '''NetLogo doorway endpoints and adjoining wall segments'''

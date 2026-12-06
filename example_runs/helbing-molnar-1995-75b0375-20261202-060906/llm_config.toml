@@ -1,0 +1,45 @@
+# The choices of an audit: the models it may use, what each step runs on, and every limit.
+# `model-audit audit` reads this file, or the one given with --config, checks it before anything
+# starts, and keeps a copy in the run folder.
+
+# The models an audit may use, with facts from ASU's catalogue: how many tokens a model reads at
+# once, and the most it may write in one reply.
+[models.kimi-k3-1-pro]
+context_window = 262144
+output_tokens = 16384
+
+[models.glm-5-3]
+context_window = 131072
+output_tokens = 16384
+
+[models.deepseek-v4-1-flash]
+context_window = 262144
+output_tokens = 16384
+
+# What each step runs on: one of the models above, a reasoning level (low, medium or high),
+# and how many model calls and minutes it may use.
+[steps.find_claims]
+model = "deepseek-v4-1-flash"
+reasoning = "medium"
+calls = 40
+minutes = 120
+
+[steps.check_claim]           # for each claim
+model = "kimi-k3-1-pro"
+reasoning = "medium"
+calls = 20
+minutes = 120
+
+[steps.issues_for_authors]
+model = "kimi-k3-1-pro"
+reasoning = "medium"
+retry_reasoning = "low"       # once, after a call is cut at call_seconds
+calls = 4
+minutes = 60
+
+# The whole audit
+[audit]
+calls = 150                   # model calls of every step together
+minutes = 300
+call_seconds = 1800           # one model call
+fix_rounds = 3                # times a rejected file or answer goes back to be fixed

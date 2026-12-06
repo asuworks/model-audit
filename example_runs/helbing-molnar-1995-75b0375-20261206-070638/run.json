@@ -1,0 +1,57 @@
+{
+  "started": "2026-12-06T07:06:39.353387+00:00",
+  "pi_version": "1.6.0",
+  "pi_image": "sha256:f969b7d5deb268991ef59b3521eeb23b1538af61b8ae940e44546636995abe7a",
+  "forwarder_image": "sha256:5aa280c6fc5bee94dbd2bbdf2a58d30f50396eaa110be84b03636945b157ae68",
+  "config_sha256": "c60e6885cbcb93e4c5b0671d1d383bb8aa48f70b589bbe1c165ec22a00e0f5fa",
+  "agent_files": {
+    "models.json": "a693cf0cef80fd6a06d9fe77c8e3f24eb46f8fd6ecb17d5ce3f252a7ffbb4d69",
+    "settings.json": "63778a1f3fd1e24bf0f646a3e2f75edab4720f4c11d5550196ab9f55c03017b4"
+  },
+  "prompts": {
+    "candidates.md.j2": "3d1aec227082a643d7d1933233774a2ee53dc26a2ae0b50022f6db44793d822e",
+    "citations.md": "f609f1e178831b946fd6dd76f6a2cccc7433d6dbdeb8d57f300947515e9448c9",
+    "claim.md.j2": "68c1b86414dcc57036a2b6a80bfed02225d5bc3733bf763a81310d5572245a59",
+    "find_claims.md.j2": "7d235bfbc36799f0b780ba333ba8b1657bdf77351699de03f5560ec6dc092b41",
+    "investigate.md.j2": "b0cc7a69f828caaec467bff1b74905714c5dca0cb5ec0743559dc4d49859e7ff",
+    "points.md": "6150145c976c889c50fe320ecb166f202a5bb3cbd791a403bbf0a394e58f01a2",
+    "points_message.md.j2": "5c65922b90d36fbfaa1fb2f7027821d9485d9941863ced51551a3a44dce3209e",
+    "points_rejection.md.j2": "8a8bf45bd49cbae093ea1c35d5dc961d3282bf0bd67f5648118e4ce26ac8f2e4",
+    "purpose.md.j2": "bce351146dcc771ce146b88a55285a8bfb9c34a35b64aeeba2673d667d91f86e",
+    "rejection.md.j2": "79d3088f0f7618d6ae68c6be46a10e5b663d52a949e268023fa168763c1d4d80",
+    "selection.md.j2": "eb0c68a51a94c75ac0f38b0ff638d57cf718535c779aa5da3e4ba823755d1864",
+    "sentences.md": "89d985a826a57ab1b97b3536fcad3429b82b4c7ff53006d51e9a142847121c86",
+    "toml.md": "871ac9588aba83134417ae399bd3a2120fa371d63b7a5ff1f175cafb802b5d15",
+    "tools.md": "4124e50641ab09034b3f2dc48244c59c32d8c2ea4f1e783458649e2d448d1632"
+  },
+  "release": "/home/asuworks/work/asu/projects/repos/github.com/asuworks/model-audit/releases/helbing-molnar-1995-75b0375",
+  "bundle_files": {
+    ".gitignore": "c4a7314d86cbd3fbd7fbc139e0ec488ef1f904a3d0a9abb39b0cabf7ad3e95eb",
+    "CITATION.cff": "5d413e7e0e9749654423b9b1062e2a627048016bc05f60b58532f7342719f8c0",
+    "LICENSE": "c55bad111dc81a0ba248de75664712a8c596ee282c3379dc5a55abd8d77960c7",
+    "Makefile": "b87306cd02af9e4c94d00d66b742c9182a2330e2c31eacecda87d32bece89c08",
+    "README.md": "89941ffe4b06790216db18b543562c935ed4f76b1aa33e71b00f80a9b44ca4df",
+    "citation.bib": "e090b067cef3177b6fcb5b9374e2b65cacb77f5593d628179dbe0270b89e7125",
+    "codemeta.json": "6ca326e01a7dd30b22ead215de397e2925a02a5d122e4d38aa987d43e3d61a6b",
+    "docker-compose.yml": "1fac4c47d23eb7caec1c801db34734726cfddca5b61d1c699353697a0066dfae",
+    "docs/mods.md": "49a7d490370245297acbb8e42b57fdf18251442fbb216939d695b22013c1708c",
+    "src/julia/Dockerfile": "9f3279d87b93dce6a8bfad2a669eb96a84ac487563792ddf2f6cf8105159db8a",
+    "src/julia/Manifest.toml": "3ca7a83426b7c3af582b53f8a5b92dd6a998453df6178757a69570531b2aa3c8",
+    "src/julia/Project.toml": "c766e487026dd56fe32a42b25d9502287f69bffe05ef0690c0d847bc0419f165",
+    "src/julia/README.md": "75c2b27095e91ca4df4c61c3b4e897ddc557e26a3b52411a3a388962c9ec8ada",
+    "src/julia/scripts/run_simulation.jl": "c1b0a1a44e1a967e39076bb6790d8d2264ce6473fd354b2865814e54923532d5",
+    "src/julia/src/HelbingSocialForce.jl": "b039f05739c987517b8e279c9d55732a67472093a4300cec7e73225a7fc905e9",
+    "src/julia/test/runtests.jl": "776e7b980a2feba61d107eb4187627dce4bbea1f1f416178c0dbb535c70aedbb",
+    "src/netlogo/Dockerfile": "15fcbf711288eb973732121760d12220badf7ff383d948b688413db7c9856274",
+    "src/netlogo/README.md": "a9f5699277b8e88f18b3c0ba1c225792093c23a3143267ebff4dc9741e50a16c",
+    "src/netlogo/helbing_social_force.nlogox": "be70d403aec3ea2fe3e63a66cf9f65870e24f1ca476d75e3746a36d1419dfd1d",
+    "src/netlogo/helbing_social_force.nls": "f97a754e0e86dcda0d0afa2fb42ffc746c45d5ba956e9906b4e95669183dd37f",
+    "src/netlogo/tests/run-headless.sh": "9dc5978498bd3e9f20e8bfefbb4bdf6a2e3e061b42574f65abb4b8ff3ed71817",
+    "src/netlogo/tests/self_tests.nls": "a84bb6cd681e219dc8f91f026cf5f37b94cf349d5634dff43bcc1ed21382b3f2",
+    "src/netlogo/tests/smoke-experiments.md": "d342dba4f8bb32c27e895049dad5f120560828d76056b6998ba4956b651b6498"
+  },
+  "withheld_for_agents": [
+    ".github/prompts/refactor-julia.md",
+    "AGENTS.md"
+  ]
+}

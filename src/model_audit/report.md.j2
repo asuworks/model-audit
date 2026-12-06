@@ -1,0 +1,171 @@
+{#- The reviewer report, in the order a reviewer reads. -#}
+{% set audit = page.audit %}
+# {{ page.title }}
+
+Release: {{ audit.release_url }} (version {{ audit.release_version }})
+{% if audit.excluded_from_release %}
+Excluded from the release when it was made, so not seen by the audit: {% for path in audit.excluded_from_release %}`{{ path }}`{{ ", " if not loop.last }}{% endfor %}.
+{% endif %}
+{% if audit.withheld_from_agent %}
+Withheld from the agent as instructions for AI coding assistants: {% for path in audit.withheld_from_agent %}`{{ path }}`{{ ", " if not loop.last }}{% endfor %}.
+{% endif %}
+Made by: {{ audit.made_by }}.
+Static inspection only: nothing submitted was run.
+
+## In short
+
+{% if audit.purpose %}
+- **Purpose, as the audit read it:** {{ audit.purpose }}
+{% endif %}
+- **Claims checked:** {{ page.checked }}, chosen as the most central; evidence cited from {{ page.cited_files | join(", ") or "no code or data" }}.
+- **Status of the checked claims:** {% for name, count in page.counts %}{{ count }} {{ name }}{{ "; " if not loop.last }}{% endfor %}.
+
+## Points to raise with the authors
+
+{% if page.points %}
+| # | Point | Touches |
+| --- | --- | --- |
+{% for item in page.points %}
+| {{ item.number }} | {{ page.cell(item.point.point) }} | {{ item.touches }} |
+{% endfor %}
+{% for item in page.points %}
+
+### {{ item.number }}. {{ item.point.point }}
+
+| Where | What it says |
+| --- | --- |
+{% for row in item.evidence %}
+| {{ row.where }} | {{ row.says }} |
+{% endfor %}
+
+- **Why it matters:** {{ item.point.why_it_matters }}
+- **To ask:** {{ item.point.to_ask }}
+{% endfor %}
+{% elif audit.points_reason %}
+The points could not be written ({{ audit.points_reason }}); each claim's findings are below.
+{% else %}
+None.
+{% endif %}
+
+## Open questions about method
+
+These are for your own judgement; the audit only notes that the documentation leaves them open.
+{% for question in page.questions %}
+
+- **{{ question.text }}**
+{% for row in question.evidence %}
+  - {{ row.where }}: {{ row.says }}
+{% endfor %}
+{% else %}
+
+None.
+{% endfor %}
+
+## What this audit did not and could not check
+
+- **Nothing was run.** The audit cannot say that the code produces the saved results.
+{% for claim in page.not_assessed %}
+- **{{ claim.claim_id }} was not assessed:** {{ claim.reason }}.
+{% endfor %}
+{% for claim in page.misstated %}
+- **{{ claim.claim_id }} was misstated by extraction,** an error of this audit, not of the authors: {{ claim.because }}
+{% endfor %}
+{% if audit.unchecked_claims %}
+- **{{ audit.unchecked_claims | length }} of the {{ page.found }} claims found were not checked;** they are listed below.
+{% endif %}
+- **Documentation was compared with code only where a checked claim led there.**
+{% if audit.not_read %}
+- **Read by no step:** {{ audit.not_read | join(", ") }}.
+{% endif %}
+- **Not assessed:** whether the model is scientifically sound or its assumptions reasonable.
+
+## The model's questions and the claims checked
+
+{% for objective in audit.objectives %}
+**{{ objective.objective_id }}** ({{ objective.kind }}, {{ objective.formulation }}): {{ objective.statement }}
+
+{% endfor %}
+| Claim | Answers | Statement | Status | Rows that hold | Evidence cited |
+| --- | --- | --- | --- | --- | --- |
+{% for claim in page.claims %}
+| {{ claim.record.claim_id }} | {{ claim.record.objective_ids | join(", ") }} | {{ page.cell(claim.record.statement) }} | {{ claim.status }} | {{ claim.held }} of {{ claim.record.rows | length }} | {{ claim.kinds }} |
+{% endfor %}
+
+## Claims found but not checked
+
+{% if audit.unchecked_claims %}
+| Claim | Statement | Why not checked |
+| --- | --- | --- |
+{% for item in audit.unchecked_claims %}
+| {{ item.claim_id }} | {{ page.cell(item.statement) }} | {{ item.reason }}: {{ page.cell(item.explanation) }} |
+{% endfor %}
+{% else %}
+None.
+{% endif %}
+{% for statement in audit.missed_claims %}
+- Missed by extraction, named at selection: {{ statement }}
+{% endfor %}
+
+## Each claim checked
+{% for claim in page.claims %}
+{% set record = claim.record %}
+
+### {{ record.claim_id }}: {{ claim.status }}
+
+{{ record.statement }}
+
+- **Why it was selected:** {{ record.why_fundamental }}
+{% for cited in claim.claimed_in %}
+- **The documentation states it at** `{{ cited.where }}`: {{ page.cell(cited.text) }}
+{% endfor %}
+{% for text in record.documentation_notes.ambiguities %}
+- **Ambiguity in the documentation:** {{ text }}
+{% endfor %}
+{% for text in record.documentation_notes.support_limitations %}
+- **Limit of the support it reports:** {{ text }}
+{% endfor %}
+{% if record.outcome == "not_assessed" %}
+- **Not assessed:** {{ record.reason }}.
+{% else %}
+
+{{ record.summary }}
+
+| Row | What it says | Finding |
+| --- | --- | --- |
+{% for row in claim.rows %}
+| {{ row.row.row }} | {{ page.cell(row.row.text) }} | {{ row.finding }} |
+{% endfor %}
+{% for row in claim.rows %}
+
+**{{ row.row.row }}: {{ row.finding }}.** {{ row.row.because }}
+{% for cited in row.citations %}
+
+`{{ cited.where }}`, {{ page.kind_of[cited.item.kind] }}, {{ cited.item.relation }}{% if cited.item.long %}, long citation{% endif %}{% if cited.item.ambiguous %}, ambiguous place{% endif %}{% if cited.item.shows %}: {{ cited.item.shows }}{% endif %}
+
+~~~
+{{ cited.item.text }}
+~~~
+{% endfor %}
+{% endfor %}
+{% if record.limitations %}
+
+Limitations the check recorded:
+{% for text in record.limitations %}
+- {{ text }}
+{% endfor %}
+{% endif %}
+{% if record.reviewer_checks %}
+
+Checks it suggests:
+{% for text in record.reviewer_checks %}
+- {{ text }}
+{% endfor %}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% if audit.spend %}
+
+## What the audit spent
+
+{{ audit.spend.calls }} model calls, {{ page.seconds }} inside them{% if audit.spend.input_tokens is not none %}, {{ audit.spend.input_tokens }} input tokens{% endif %}{% if audit.spend.cached_input_tokens is not none %} ({{ audit.spend.cached_input_tokens }} cached){% endif %}{% if audit.spend.output_tokens is not none %}, {{ audit.spend.output_tokens }} output tokens{% endif %}.
+{% endif %}

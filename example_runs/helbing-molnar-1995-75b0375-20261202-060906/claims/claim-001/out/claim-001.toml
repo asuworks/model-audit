@@ -1,0 +1,110 @@
+claim_id = "claim-001"
+summary = '''The additive pedestrian-agent formulation holds in both implementations, and the Julia implementation contains the stated relaxation, repulsion, boundary, optional attraction, and noise terms. The full statement does not hold across the release because the native NetLogo implementation's velocity update has no attractive-force term; Julia also exposes one optional target position rather than a general collection of targets. Nothing was executed, so these findings concern the published source rather than reproduced dynamics.'''
+limitations = ['''This was static source inspection only; no simulation or test suite was run, and no saved trajectory results were available to check the implemented dynamics.''', '''The inspection establishes the force terms present in the source, not their empirical adequacy or numerical reproduction of Helbing and Molnár's published trajectories.''']
+reviewer_checks = ['''Resolve the intended scope of the equation: it matches the Julia implementation's optional-attraction construction, but the release explicitly implements NetLogo without attraction.''', '''If the sum over multiple attractive targets is required, check or extend the API: Julia accepts a single optional target_position and NetLogo has no target-attraction input.''', '''Run both implementations' mechanics tests if numerical integration behavior, rather than source-level construction, must be verified.''']
+
+[[rows]]
+row = "statement"
+finding = "does_not_hold"
+because = '''The Julia/Agents.jl implementation forms the stated relaxation-plus-attraction-plus-repulsion-plus-boundary-plus-noise force and advances velocity with it, although its attraction is for one optional target_position. The native NetLogo implementation instead updates velocity from desired, pedestrian, boundary, and noise forces only, so the equation including attractive forces does not describe both implementations.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function compute_force(agent::PedestrianState, states::Vector{PedestrianState}, params::ModelParameters, rng::Random.AbstractRNG, model)
+    total_force = compute_desired_force(agent, params)
+    total_force += compute_target_attraction(agent, params)
+
+    for other in states
+        if other.id == agent.id
+            continue
+        end
+        total_force += compute_interaction_force(agent, other, params)
+    end
+
+    total_force += compute_boundary_force(agent, params)
+
+    walls = compute_bottleneck_walls(model)
+    if walls !== nothing
+        total_force += compute_wall_repulsion(agent, walls[1], params)
+        total_force += compute_wall_repulsion(agent, walls[2], params)
+    end
+
+    total_force += compute_noise_force(rng, params)
+    return total_force
+end'''
+shows = '''Julia's complete additive force construction, including optional attraction'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function compute_desired_force(agent::PedestrianState, params::ModelParameters)
+    return (agent.desired_velocity - agent.vel) / params.tau
+end'''
+shows = '''Julia's desired-velocity relaxation with time constant tau'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''target_position::Union{Nothing,SVector{2,Float64}}'''
+shows = '''Julia provides a single optional target position'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)
+  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)
+
+  set next-vx (vx + force-x * dt)
+  set next-vy (vy + force-y * dt)'''
+shows = '''NetLogo's velocity update omits attractive force'''
+
+[[rows]]
+row = "condition 1"
+finding = "holds"
+because = '''Julia defines each Pedestrian as an Agents.AbstractAgent with its own state, while NetLogo declares a pedestrian breed and computes each pedestrian's next state separately. Thus both implementations treat pedestrians as individual agents whose motion is updated from their own state and interactions.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''mutable struct Pedestrian <: Agents.AbstractAgent
+    id::Int
+    pos::NTuple{2,Float64}
+    vel::NTuple{2,Float64}
+    desired_velocity::NTuple{2,Float64}
+    radius::Float64
+end'''
+shows = '''Julian pedestrian agents and their individual state'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''breed [ pedestrians pedestrian ]'''
+shows = '''NetLogo's pedestrian agent breed'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  foreach ordered-pedestrians [ focal-pedestrian ->
+    ask focal-pedestrian [ compute-next-state ordered-pedestrians ]
+  ]'''
+shows = '''NetLogo computes motion separately for every pedestrian'''
+
+[[rows]]
+row = "condition 2"
+finding = "holds"
+because = '''Both implementations are additive: Julia accumulates every component into total_force before the velocity update, and NetLogo adds its four implemented components in force-x/force-y before the same form of Euler velocity update. NetLogo's smaller set of components is the statement-level discrepancy, not a failure of additivity.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    total_force += compute_noise_force(rng, params)
+    return total_force
+end'''
+shows = '''Julia returns the accumulated sum of force components'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    new_vel = clamp_speed(state.vel + force * dt, params.desired_speed)'''
+shows = '''Julia applies the summed force in one velocity update'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  set force-x (desired-force-x + pedestrian-force-x + boundary-force-x + noise-force-x)
+  set force-y (desired-force-y + pedestrian-force-y + boundary-force-y + noise-force-y)
+
+  set next-vx (vx + force-x * dt)
+  set next-vy (vy + force-y * dt)'''
+shows = '''NetLogo adds its force components in one velocity update'''

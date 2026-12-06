@@ -1,0 +1,30 @@
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"role":"assistant","content":""},"logprobs":null,"finish_reason":null}],"prompt_token_ids":null,"prompt_text":null}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"content":"I'll start by"},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"content":" reading all the documentation"},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"content":" files.\n\n"},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"id":"chatcmpl-tool-95c558053532f281","type":"function","index":0,"function":{"name":"read"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\"path\": \""}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"/bundle/README.md"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\"}"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"id":"chatcmpl-tool-b8999f7b02ec4a2e","type":"function","index":1,"function":{"name":"read"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":1,"function":{"arguments":"{\"path\": \""}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":1,"function":{"arguments":"/bundle/docs/mods.md"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":1,"function":{"arguments":"\"}"}}]},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","object":"chat.completion.chunk","created":1796534669,"model":"deepseek-v4-1-flash","choices":[{"index":0,"delta":{},"logprobs":null,"finish_reason":"tool_calls","stop_reason":null,"token_ids":null}]}
+
+data: {"choices":[],"created":1796534669,"id":"chatcmpl-a98e51ad-553c-4127-84bb-d62db5831c0b","model":"deepseek-v4-1-flash","object":"chat.completion.chunk","system_fingerprint":"vllm-0.28.1rc1.dev944+gced6857af-tp8-ep-5cc91ed8","usage":{"co2_g":0.658698,"completion_tokens":85,"completion_tokens_details":{"reasoning_tokens":0},"energy_wh":1.954595,"prompt_tokens":2601,"total_tokens":2686}}
+
+data: [DONE]
+

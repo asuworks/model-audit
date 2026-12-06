@@ -1,0 +1,23 @@
+{
+ "sent": "2026-12-06T05:25:41.860540+00:00",
+ "status": 200,
+ "headers": {
+  "content-type": "text/event-stream; charset=utf-8",
+  "x-obleth-reasoning-effort": "medium"
+ },
+ "seconds_to_first_byte": 1.833,
+ "seconds": 48.882,
+ "response_bytes": 70941,
+ "complete": true,
+ "reason": null,
+ "usage": {
+  "co2_g": 6.521426,
+  "completion_tokens": 1961,
+  "completion_tokens_details": {
+   "reasoning_tokens": 526
+  },
+  "energy_wh": 19.351412,
+  "prompt_tokens": 9271,
+  "total_tokens": 11232
+ }
+}

@@ -1,0 +1,105 @@
+claim_id = "claim-002"
+summary = '''Configured directions and velocity-magnitude limiting are present in both implementations. The statement's identification of `desired_speed` as the motion cap holds for Julia but not for NetLogo, which separately defaults `desired-speed` to 1.3 and `max-speed` to 1.8 and clamps to the latter. No saved numerical trajectories establish realized speed maxima, and nothing was run.'''
+limitations = ['''This was static inspection only; the Julia and NetLogo tests and simulations were not executed or reproduced.''', '''The release contains test source but no saved trajectory or speed-summary results, so stored per-step velocity maxima could not be checked.''']
+reviewer_checks = ['''Clarify in the documentation that Julia caps at `desired_speed`, whereas NetLogo caps at the separate `max-speed` parameter.''', '''Run the Julia speed-clamping test and NetLogo `test-limited-velocity`, then inspect post-step velocities after boundary and bottleneck nonpenetration.''', '''If saved behavioral evidence is required, archive per-step speed maxima together with the configured target speed and cap for both implementations.''']
+
+[[rows]]
+row = "statement"
+finding = "does_not_hold"
+because = '''Julia initializes desired velocity by scaling the configured direction to `params.desired_speed` and clamps integrated velocity to that same value. NetLogo instead initializes desired velocity from `desired-speed` but clamps with `max-speed`; their defaults differ (1.3 versus 1.8), so `desired_speed` is not the maximum motion speed in both implementations.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function scale_desired_velocity(direction::NTuple{2,Float64}, params::ModelParameters)
+    vec = as_vector(direction)
+    speed = norm(vec)
+    if speed <= EPS
+        return ZERO_VECTOR
+    end
+    return (params.desired_speed / speed) * vec
+end'''
+shows = '''Julia scales a configured direction to desired_speed.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''    new_vel = clamp_speed(state.vel + force * dt, params.desired_speed)'''
+shows = '''Julia's integration cap is desired_speed.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  set desired-speed 1.3
+  set dt 0.05
+  set tau 0.5
+  set max-speed 1.8'''
+shows = '''NetLogo has distinct desired-speed and max-speed defaults.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''to-report limited-velocity [candidate-vx candidate-vy]
+  let speed sqrt ((candidate-vx * candidate-vx) + (candidate-vy * candidate-vy))
+  let speed-cap max list max-speed 0
+  if speed-cap = 0 [ report list 0 0 ]
+  if speed > speed-cap and speed > 0 [
+    report list ((candidate-vx / speed) * speed-cap) ((candidate-vy / speed) * speed-cap)
+  ]'''
+shows = '''NetLogo limits velocity magnitude to max-speed, not desired-speed.'''
+
+[[rows]]
+row = "condition 1"
+finding = "holds"
+because = '''Julia normalizes each supplied direction and scales it by `desired_speed`; its standard setup supplies east/west directions per agent. NetLogo likewise creates eastbound and westbound groups with opposite desired x-components and stores the resulting desired components on each pedestrian.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function scale_desired_velocity(direction::NTuple{2,Float64}, params::ModelParameters)
+    vec = as_vector(direction)
+    speed = norm(vec)
+    if speed <= EPS
+        return ZERO_VECTOR
+    end
+    return (params.desired_speed / speed) * vec
+end'''
+shows = '''Configured direction determines Julia desired velocity.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''        direction = i % 2 == 0 ? (1.0, 0.0) : (-1.0, 0.0)
+        add_pedestrian!(model, pos, direction)'''
+shows = '''Standard Julia setup assigns an east or west direction to every agent.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''    create-pedestrian-group east-count "eastbound" blue desired-speed 0 x-min east-x-max y-min y-max 90
+    create-pedestrian-group west-count "westbound" red (- desired-speed) 0 west-x-min (corridor-width - pedestrian-radius) y-min y-max 270...
+    set desired-vx desired-x
+    set desired-vy desired-y'''
+shows = '''NetLogo assigns per-pedestrian desired components for opposite travel directions.'''
+
+[[rows]]
+row = "condition 2"
+finding = "holds"
+because = '''Both implementations clamp candidate velocity magnitude to a configured cap. Julia's cap is `params.desired_speed`; NetLogo's cap is the separately configured `max-speed` (nonnegative after `max list max-speed 0`), so this generic clamping condition holds even though the statement's identity of the two speeds does not.'''
+
+[[rows.citations]]
+path = "src/julia/src/HelbingSocialForce.jl"
+quote = '''function clamp_speed(vel::SVector{2,Float64}, max_speed::Float64)
+    speed = norm(vel)
+    if speed > max_speed
+        return (max_speed / speed) * vel
+    end
+    return vel
+end...
+    new_vel = clamp_speed(state.vel + force * dt, params.desired_speed)'''
+shows = '''Julia applies magnitude clamping with desired_speed during integration.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nls"
+quote = '''  let limited limited-velocity next-vx next-vy
+  set next-vx item 0 limited
+  set next-vy item 1 limited...
+  let speed-cap max list max-speed 0
+  if speed-cap = 0 [ report list 0 0 ]
+  if speed > speed-cap and speed > 0 [
+    report list ((candidate-vx / speed) * speed-cap) ((candidate-vy / speed) * speed-cap)
+  ]'''
+shows = '''NetLogo applies its configured max-speed cap to candidate velocity.'''

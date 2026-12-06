@@ -1,0 +1,113 @@
+claim_id = "claim-005"
+summary = '''The NetLogo 7.0.4 pin is supported by both the build file and the native model metadata. The statement's exact headless sequence is contradicted by the BehaviorSpace definition: it calls `set-default-parameters` and `setup`, not `setup-defaults` followed by `setup`. The self-tests and one-step `go` are configured, but the harness deletes its temporary outputs and no saved run log or table is supplied, so the reported pass outcomes and the 2026-08-16 recording remain unverified.'''
+limitations = ['''Nothing was executed, so native loading/compilation, setup, the self-tests, and the BehaviorSpace step were not reproduced.''', '''The release contains no preserved NetLogo log, BehaviorSpace table, JSON success line, or timestamped run artifact; the harness writes these only to a temporary directory and removes that directory on exit.''', '''Static source inspection can establish the configured commands and checks, but not that the historical run completed without a NetLogo error.''']
+reviewer_checks = ['''Re-run `make netlogo-test` with the pinned NetLogo 7.0.4 image and preserve the console JSON, NetLogo log, and BehaviorSpace CSV together with a trustworthy timestamp.''', '''Reconcile the documentation with the experiment: either exercise `setup-defaults` followed by `setup` explicitly or describe the actual `set-default-parameters`/`setup` sequence.''', '''In the preserved output, verify successful model compilation, a final `self-tests-passed?` value of true, positive final ticks after the one-step experiment, and restoration of the default pedestrian count of 40.''']
+
+[[rows]]
+row = "statement"
+finding = "does_not_hold"
+because = '''The checked BehaviorSpace experiment uses `set-default-parameters` then `setup`, runs the self-tests, and repeats those two setup commands; it never invokes `setup-defaults`, which the model identifies as GUI initialization. Its one-step `go` and sentinel metric are configured and the self-test procedure sets the sentinel true after its assertions, but no preserved output establishes that the recorded run actually loaded, compiled, or passed.'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nlogox"
+quote = '''    <experiment name="helbing-social-force-self-tests" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="1">
+      <setup>set-default-parameters
+setup
+set self-tests-passed? false
+run-self-tests
+set-default-parameters
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>ticks</metric>
+        <metric>count pedestrians</metric>
+        <metric>self-tests-passed?</metric>
+      </metrics>'''
+shows = '''actual one-step BehaviorSpace command sequence and metrics'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nlogox"
+quote = '''Use `setup-defaults` for the convenient GUI initialization. For external callers or BehaviorSpace, set parameters first, then call `setup`, then `go`.'''
+shows = '''the model distinguishes GUI setup-defaults from BehaviorSpace setup'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/self_tests.nls"
+quote = '''to run-self-tests
+  set self-tests-passed? false
+  test-setup-count-bounds
+  test-desired-force
+  test-limited-velocity
+  test-surface-distance-ratio
+  test-repulsion-direction-decay
+  test-anisotropy
+  test-boundary-interior-monotonic-symmetry
+  test-boundary-post-confinement-velocity
+  test-deterministic-setup-fingerprint
+  test-one-tick-execution
+  test-two-phase-snapshot-regression
+  test-bottleneck-left-right
+  test-bottleneck-diagonal-tunneling
+  test-bottleneck-centerline-vertical-entry
+  test-bottleneck-high-speed
+  test-invalid-gap
+  set self-tests-passed? true
+end'''
+shows = '''configured mechanics assertions and sentinel assignment, not a saved result'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/run-headless.sh"
+quote = '''tmpdir="$(mktemp -d)"
+cleanup() {
+  rm -rf "$tmpdir"
+}
+trap cleanup EXIT'''
+shows = '''run outputs in the temporary directory are removed on exit'''
+
+[[rows]]
+row = "condition 1"
+finding = "holds"
+because = '''The NetLogo image defaults to version 7.0.4 and verifies a fixed SHA-256 for that download, while the native model metadata also declares NetLogo 7.0.4; the `make netlogo-test` path supplies no version override.'''
+
+[[rows.citations]]
+path = "src/netlogo/Dockerfile"
+quote = '''ARG NETLOGO_VERSION=7.0.4
+ARG NETLOGO_SHA256=75636b8469ea4995ec051cfbc91e525f171be84b8f959b86bc080fbff702dfbc
+ARG NETLOGO_URL=https://github.com/NetLogo/NetLogo/releases/download/v${NETLOGO_VERSION}/NetLogo-${NETLOGO_VERSION}-64.tgz'''
+shows = '''default NetLogo version and fixed archive checksum'''
+
+[[rows.citations]]
+path = "src/netlogo/helbing_social_force.nlogox"
+quote = '''<model version="NetLogo 7.0.4" snapToGrid="true">'''
+shows = '''native model format version'''
+
+[[rows.citations]]
+path = "Makefile"
+quote = '''netlogo-test:
+	docker compose run --build --rm --no-deps netlogo'''
+shows = '''test target supplies no NetLogo version override'''
+
+[[rows]]
+row = "condition 2"
+finding = "cannot_tell"
+because = '''The source defines a headless mechanics-focused harness and the documentation reports recording it on 2026-08-16, but that date and the occurrence of the run have no saved-result corroboration. The temporary table and log are deleted on exit, so the files cannot independently establish the historical recording date.'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/smoke-experiments.md"
+quote = '''The current mechanics-focused evidence was recorded with `make netlogo-test` on 2026-08-16.'''
+shows = '''documentation's unsupported-by-artifacts recording date'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/run-headless.sh"
+quote = '''if ! "$NETLOGO_CONSOLE" --headless \
+  --model "$MODEL_FILE" \
+  --experiment "helbing-social-force-self-tests" \
+  --table "$table_file" \
+  --threads 1 \
+  >"$log_file" 2>&1; then'''
+shows = '''headless invocation of the self-test experiment'''
+
+[[rows.citations]]
+path = "src/netlogo/tests/run-headless.sh"
+quote = '''table_file="$tmpdir/table.csv"
+log_file="$tmpdir/netlogo.log"'''
+shows = '''the only table and log paths are temporary files'''

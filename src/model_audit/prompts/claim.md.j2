@@ -1,0 +1,78 @@
+{#- The first message of a conversation that checks one claim. -#}
+CLAIM (from the release's documentation)
+[statement] {{ claim.statement }}
+{% if claim.conditions %}
+
+CONDITIONS STATED WITH THE CLAIM
+{% for condition in claim.conditions %}
+[condition {{ loop.index }}] {{ condition }}
+{% endfor %}
+{% endif %}
+
+DOCUMENTATION THE CLAIM IS TAKEN FROM
+{% for cited in quotes %}
+
+{{ cited.path }}, lines {{ cited.lines }}:
+{{ cited.text }}
+{% endfor %}
+
+FROM THE STEP THAT FOUND THE CLAIM (an interpretation of the documentation, to check against the files, not evidence)
+Purpose of the release: {{ purpose or "none established" }}
+{% for objective in objectives %}
+Objective {{ objective.objective_id }} ({{ objective.kind }}, {{ objective.formulation }}): {{ objective.statement }}
+{% endfor %}
+Kind of claim: {{ claim.claim_type.replace("_", " ") }}
+How it connects to the objectives: {{ claim.purpose_connection }}
+Why it was selected: {{ selected.why_fundamental }}
+If it were false: {{ selected.contribution_if_false }}
+{% for ambiguity in claim.ambiguities %}
+Ambiguity: {{ ambiguity }}
+{% endfor %}
+{% for item in support %}
+Support the author reports, {{ item.kind.replace("_", " ") }}: {{ item.description }}
+{% for cited in item.quotes %}
+  {{ cited.path }}, lines {{ cited.lines }}:
+{{ cited.text | indent(2, first=True) }}
+{% endfor %}
+{% endfor %}
+{% for limitation in claim.support_limitations %}
+Support limitation: {{ limitation }}
+{% endfor %}
+
+FILES IN /bundle
+{% for item in files %}
+- `{{ item.path }}` ({{ item.kind }}, {{ item.lines }} lines
+{%- for number, length in item.long %}; line {{ number }} is {{ "{:,}".format(length) }} characters long{% endfor %})
+{% endfor %}
+Documentation and what a web page shows its reader can be quoted, but cannot carry a finding alone.
+
+Check the claim, then write `/out/{{ file }}`, for example:
+
+```toml
+claim_id = "{{ claim.claim_id }}"
+summary = '''The code runs ten paired seeds and the saved results show a 20% reduction; the statement holds.'''
+limitations = ['''Nothing was run, so the saved results were not reproduced.''']
+reviewer_checks = ['''Confirm that the saved results come from the current code.''']
+
+[[rows]]
+row = "statement"
+finding = "holds"
+because = '''The saved means are 0.40 for A and 0.50 for B, a 20% reduction.'''
+
+[[rows.citations]]
+path = "results/summary.csv"
+quote = '''A,0.40'''
+shows = '''mean final prevalence under policy A'''
+
+[[rows]]
+row = "condition 1"
+finding = "holds"
+because = '''The experiment loops over ten seeds and gives both policies the same seed.'''
+
+[[rows.citations]]
+path = "run_experiment.py"
+line = 12
+quote = '''for seed in range(10):'''
+```
+
+The example's rows are only an illustration: give exactly one row for the statement and one for each condition of this claim.

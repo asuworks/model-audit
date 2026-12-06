@@ -1,0 +1,14 @@
+{
+ "sent": "2026-12-02T07:18:45.231333+00:00",
+ "status": 200,
+ "headers": {
+  "content-type": "text/event-stream; charset=utf-8",
+  "x-obleth-reasoning-effort": "medium"
+ },
+ "seconds_to_first_byte": 19.587,
+ "seconds": 820.079,
+ "response_bytes": 679598,
+ "complete": false,
+ "reason": "pi_disconnected",
+ "usage": null
+}

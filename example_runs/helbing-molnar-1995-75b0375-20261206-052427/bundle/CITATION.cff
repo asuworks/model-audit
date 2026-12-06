@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this repository and the original publication describing the Social Force Model."
+title: "Helbing 1995 Social Force Model OMF Implementation"
+version: 0.2.0
+date-released: 2026-08-16
+license: MIT
+url: "https://github.com/comses-education/helbing-molnar-1995"
+repository-code: "https://github.com/comses-education/helbing-molnar-1995"
+authors:
+  - family-names: Lee
+    given-names: Allen
+    affiliation: "Arizona State University"
+    orcid: "https://orcid.org/0000-0002-6523-6079"
+references:
+  - type: article
+    title: Social force model for pedestrian dynamics
+    authors:
+      - family-names: Helbing
+        given-names: Dirk
+      - family-names: Molnár
+        given-names: Peter
+    journal: Physical Review E
+    year: 1995
+    volume: 51
+    issue: 5
+    start: 4282
+    end: 4286
+    doi: 10.1103/PhysRevE.51.4282

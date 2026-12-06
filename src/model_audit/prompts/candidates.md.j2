@@ -1,0 +1,73 @@
+{#- Step 2 of the claim-finding conversation. -#}
+Step 2 of 3: the candidate claims.
+Identify what the author claims the model reveals, enables or is centrally designed to represent, in relation to the purpose of step 1.
+Prepare plausible fundamental claims for the selection in step 3, and keep apart findings obtained from the model, properties claimed for it, and rules specified within it.
+Do not assess whether the implementation or the author's scientific conclusions are correct.
+
+1. Revisit the documentation's central purpose, mechanisms, reported results, comparisons and limitations.
+   Check your interpretation of step 1 against the documentation, and record material omissions or misinterpretations in `open_questions` without changing the objectives of step 1.
+2. For each objective, identify the substantive answers, capabilities or defining specifications the author actually asserts.
+   Keep candidates with a plausible direct connection to the central scientific or methodological contribution.
+   Omit routine input formats, interface settings, metadata and incidental numerical details unless the documentation makes them central to that contribution.
+   Give at most {{ max_candidates }} candidates; if more qualify, keep the {{ max_candidates }} most central and say in `open_questions` which topics you left out.
+3. Give each candidate exactly one `claim_type`:
+   `finding` for an outcome the author reports obtaining through model experiments, analysis or a mathematical result;
+   `capability_or_property` for a substantive capability or behavior asserted for the model or method, whether or not adequately demonstrated;
+   `defining_specification` for a central mechanism or assumption the author explicitly specifies as part of the model's explanatory construction.
+   A broad purpose or aspiration alone is not a claim that the model achieves it.
+   Background assertions about the real world or prior literature are not findings from this model.
+4. Give each candidate the ID `claim-001`, `claim-002` and so on, link it to the objective IDs it answers, and explain the connection in `purpose_connection`.
+   If a central claim exposes a missing or mischaracterized objective, keep the candidate with no objective IDs and explain the problem in both `purpose_connection` and `open_questions`.
+   Do not make up a new objective ID, and do not drop a central claim only because step 1 missed its purpose.
+5. Express one substantive proposition per candidate, preserving the author's outcome, mechanism, direction of effect, population, conditions, units and scope.
+   A coherent causal or mathematical relationship can involve several variables; do not split it into isolated constants or implementation fragments.
+   Split independently checkable conclusions instead of hiding them in one compound sentence.
+   Keep conditions in the statement and also list them in `conditions`, one item per condition under which the claim applies.
+6. Quote the documentation that supports the entire assertion; every number in the statement must appear in the quoted text.
+   Look at other passages for qualifications and disagreements, including pseudocode, parameter explanations and captions.
+   Keep uncertainty in `ambiguities` instead of choosing the most convenient passage.
+   Do not quietly strengthen an aim into an achievement, a specification into an experimental finding, or an example into a general result.
+7. Record the support the author presents in `reported_support`, as `experiment`, `mathematical_argument`, `figure_or_table`, `worked_example` or `author_assertion`, with a description and quotes.
+   This records presented support, not your endorsement of it.
+   A plot of a prescribed function does not by itself establish emergent behavior or empirical validity, and an equation can define a mechanism without proving the behavior claimed for it.
+   Record gaps in `support_limitations`; weak or absent support does not make a central claim ineligible.
+   If no support can be identified, leave out `reported_support` and explain why in `support_limitations`.
+8. Account for every objective of step 1: it has one or more linked candidates, or it appears in `unanswered_objectives` with a reason, but not both.
+
+For example, "firms imitate more profitable neighbors" is a specification.
+"Imitation generated market concentration in the reported experiments" is a finding only if the author reports that outcome.
+Neither is automatically fundamental; step 3 judges its importance.
+
+No candidates at all is valid when explained in `open_questions`.
+
+Then write `/out/{{ file }}`, for example:
+
+```toml
+open_questions = []
+
+[[claims]]
+claim_id = "claim-001"
+statement = '''Across ten paired seeds, policy A lowers mean final prevalence by 20% relative to policy B.'''
+claim_type = "finding"
+objective_ids = ["objective-001"]
+purpose_connection = '''It is the answer the model gives to objective-001.'''
+conditions = ['''ten paired seeds''', '''mean final prevalence''']
+ambiguities = []
+support_limitations = ['''No uncertainty across seeds is reported.''']
+
+[[claims.citations]]
+path = "README.md"
+quote = '''Across ten paired seeds, policy A lowers mean final prevalence by 20%'''
+
+[[claims.reported_support]]
+kind = "experiment"
+description = '''A comparison of the two policies over ten paired seeds.'''
+
+[[claims.reported_support.citations]]
+path = "README.md"
+quote = '''We ran both policies with the same ten seeds.'''
+
+[[unanswered_objectives]]
+objective_id = "objective-002"
+reason = '''The documentation states no result for the second town.'''
+```

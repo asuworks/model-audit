@@ -1,0 +1,81 @@
+document_type = "model_description"
+open_questions = [
+'''The documentation points to implementation artifacts under `<project-root>/omf-artifacts/implementation/julia/` (`plan.md`, `tasks.md`, `module-mapping.md`, `verification-plan.md`) and `<project-root>/omf-artifacts/implementation/netlogo/`, but no such files exist in this release, so the documented implementation plan, conceptual-model mapping and verification strategy cannot be read here.''',
+'''The documentation states that neither implementation is presented as a validated full replication and that no numerical parity between the Julia and NetLogo artifacts is claimed, but it does not say which of the two artifacts is the primary intended model and which relationship between them (if any) is aimed for beyond both being partial replications.''',
+'''The documentation says the model "is intended as an **explanatory tool** for collective dynamics" but does not state which collective phenomena, user group or explanatory use the tool is meant to serve, while explicitly treating any lane-formation or oscillation analysis as separate future validation work.''',
+'''The documentation does not state what evidence would qualify as beyond "reproducible mechanics" - i.e. what an eventual full replication would need to demonstrate - other than naming lane formation and bottleneck oscillation as unclaimed.''',
+]
+
+[purpose]
+summary = '''The release provides two implementations (a Julia/Agents.jl package and a native NetLogo 7.0.4 artifact) of the Helbing and Molnár (1995) Social Force Model of pedestrian dynamics, deliberately built as simplified partial replications aimed at reproducible mechanics rather than a verbatim reproduction, and intended as an explanatory tool for collective crowd dynamics rather than a predictive tool for individual trajectories.'''
+[[purpose.citations]]
+path = "README.md"
+quote = '''This repository contains a Julia implementation and a native NetLogo 7.0.4 artifact of the Social Force Model for pedestrian dynamics, based on work by Dirk Helbing and Péter Molnár (1995).'''
+shows = "the release is an implementation of the 1995 social force model in two languages"
+[[purpose.citations]]
+path = "README.md"
+quote = '''The implementations in this repository are simplified partial replications aimed at reproducible mechanics rather than a verbatim reproduction of every published detail.'''
+shows = "the intended role is reproducible mechanics, not verbatim replication"
+[[purpose.citations]]
+path = "docs/mods.md"
+quote = '''The **Social Force Model for Pedestrian Dynamics** is a microscopic agent-based model that represents pedestrian motion as the sum of driving, repulsive, boundary, and stochastic terms. ... Consequently, the model is intended as an **explanatory tool** for collective dynamics rather than a high-precision predictive tool for individual trajectories.'''
+shows = "the phenomenon (pedestrian motion as additive forces) and the intended explanatory role"
+
+[[objectives]]
+objective_id = "objective-001"
+kind = "objective"
+statement = '''Implement the Helbing and Molnár (1995) social force model as a simplified partial replication in two artifacts - a Julia package on Agents.jl with a continuous space and pedestrian agents tracking position, velocity, desired velocity and radius, and a native NetLogo 7.0.4 model with corridor and bottleneck scenarios - covering driving, pedestrian repulsion, boundary, stochastic and optional attractive terms.'''
+formulation = "explicit"
+[[objectives.citations]]
+path = "docs/mods.md"
+quote = '''This Julia implementation is a simplified partial replication of the 1995 model.'''
+shows = "the replication aim is stated explicitly"
+[[objectives.citations]]
+path = "docs/mods.md"
+quote = '''*   **Environment:** A `ContinuousSpace` is used to represent the physical area, allowing for precise coordinate-based movement.
+*   **Agent State:** Each `Pedestrian` agent tracks its position, current velocity, desired velocity, and physical radius.'''
+shows = "the implemented model content (continuous space, pedestrian state)"
+[[objectives.citations]]
+path = "README.md"
+quote = '''The NetLogo model includes desired-velocity relaxation, exponential surface-distance pedestrian repulsion, anisotropic perception, finite boundary forces, Gaussian noise, speed clamping, deterministic seeded setup, corridor and bottleneck scenarios, and swept bottleneck nonpenetration.'''
+shows = "the scope of the NetLogo artifact"
+
+[[objectives]]
+objective_id = "objective-002"
+kind = "objective"
+statement = '''Make the model's mechanics reproducible and verifiable through deterministic, mechanics-focused tests - setup counts and bounds, desired force, exponential surface-distance repulsion and anisotropy, boundary forces and radius-aware confinement, deterministic stepping fingerprints, and bottleneck nonpenetration - rather than validating emergent crowd patterns.'''
+formulation = "explicit"
+[[objectives.citations]]
+path = "docs/mods.md"
+quote = '''**Verification scope:** Current tests check package loading, force mechanics, snapshot stepping, and boundary/nonpenetration behavior; they do not establish emergent crowd patterns.'''
+shows = "the intended verification scope is mechanics, not emergent patterns"
+[[objectives.citations]]
+path = "src/netlogo/tests/smoke-experiments.md"
+quote = '''The separate `src/netlogo/tests/self_tests.nls` file exercises:
+- setup count/bounds
+- desired force
+- exponential surface-distance ratio
+- repulsion direction/decay
+- anisotropy
+- boundary interior/monotonic/symmetry
+- post-confinement velocity
+- deterministic fingerprint'''
+shows = "the mechanics assertions the headless tests are meant to cover"
+[[objectives.citations]]
+path = "src/netlogo/README.md"
+quote = '''This is a partial implementation that passes mechanics-focused headless tests under pinned NetLogo 7.0.4.'''
+shows = "the objective is stated as passing mechanics-focused tests"
+
+[[objectives]]
+objective_id = "objective-003"
+kind = "objective"
+statement = '''Position the model as an explanatory tool for collective pedestrian dynamics rather than a high-precision predictive tool for individual trajectories.'''
+formulation = "explicit"
+[[objectives.citations]]
+path = "docs/mods.md"
+quote = '''Consequently, the model is intended as an **explanatory tool** for collective dynamics rather than a high-precision predictive tool for individual trajectories.'''
+shows = "the stated intended role of the model"
+[[objectives.citations]]
+path = "docs/mods.md"
+quote = '''Emergent crowd patterns are not claimed here. Any future lane-formation or oscillation analysis should be treated as separate validation work.'''
+shows = "emergent-pattern validation is explicitly placed outside the current aim"
